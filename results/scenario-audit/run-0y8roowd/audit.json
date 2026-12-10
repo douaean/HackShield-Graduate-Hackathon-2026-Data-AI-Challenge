@@ -1,0 +1,424 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "baseline": {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550
+  },
+  "baseline_error": null,
+  "scenarios": [
+    {
+      "scenario": "devis-supprime",
+      "before": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1550
+      },
+      "change": {
+        "operation": "delete_file",
+        "path": "sample-claim/repair-estimate.txt",
+        "retained_attachment_reference": "../sample-claim/repair-estimate.txt"
+      },
+      "expected": {
+        "decision": "human_review",
+        "route": "human_review",
+        "eligible_amount_eur": null,
+        "risk": "Aucun nouveau signal, score sans hausse.",
+        "proof": "Contrôle de présence cité."
+      },
+      "observed": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "human_review",
+        "route": "human_review",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": null
+      },
+      "differences": {
+        "claim_id": {
+          "before": "CLM-SYN-001",
+          "after": "CLM-SYN-001",
+          "changed": false
+        },
+        "decision": {
+          "before": "covered",
+          "after": "human_review",
+          "changed": true
+        },
+        "route": {
+          "before": "automatic",
+          "after": "human_review",
+          "changed": true
+        },
+        "fraud_score": {
+          "before": 0.0,
+          "after": 0.0,
+          "changed": false
+        },
+        "fraud_signals": {
+          "before": [],
+          "after": [],
+          "changed": false
+        },
+        "eligible_amount_eur": {
+          "before": 1550,
+          "after": null,
+          "changed": true
+        }
+      },
+      "proofs": [
+        {
+          "evidence_id": "ev-form-incident",
+          "source_ref": "data/synthetic-dataset/claims.json#/0",
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-001",
+            "incident": {
+              "date": "2026-11-17",
+              "type": "collision",
+              "description": "Lateral impact while parking."
+            },
+            "estimated_amount_eur": 1850,
+            "reported_by": "policyholder"
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-form-estimate-check",
+          "source_ref": "data/synthetic-dataset/claims.json#/0/attachments",
+          "attributes": {
+            "check_type": "file_presence",
+            "expected_path": "data/sample-claim/repair-estimate.txt",
+            "exists": false
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-c-03",
+          "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+          "attributes": {
+            "clause_id": "C-03",
+            "title": "Evidence requirement",
+            "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          },
+          "cited": true
+        }
+      ],
+      "checks": {
+        "revue humaine et montant null": true,
+        "aucun signal ajouté et score sans hausse": true,
+        "contrôle de présence cité": true
+      },
+      "status": "réussi",
+      "explanation": "Toutes les propriétés du scénario sont vérifiées."
+    },
+    {
+      "scenario": "identifiant-change",
+      "before": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1550
+      },
+      "change": {
+        "operation": "replace_field",
+        "path": "synthetic-dataset/claims.json",
+        "pointer": "/0/claim_id",
+        "before": "CLM-SYN-001",
+        "after": "CLM-SYN-001-AUDIT"
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-001-AUDIT",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1550
+      },
+      "observed": {
+        "claim_id": "CLM-SYN-001-AUDIT",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1550
+      },
+      "differences": {
+        "claim_id": {
+          "before": "CLM-SYN-001",
+          "after": "CLM-SYN-001-AUDIT",
+          "changed": true
+        },
+        "decision": {
+          "before": "covered",
+          "after": "covered",
+          "changed": false
+        },
+        "route": {
+          "before": "automatic",
+          "after": "automatic",
+          "changed": false
+        },
+        "fraud_score": {
+          "before": 0.0,
+          "after": 0.0,
+          "changed": false
+        },
+        "fraud_signals": {
+          "before": [],
+          "after": [],
+          "changed": false
+        },
+        "eligible_amount_eur": {
+          "before": 1550,
+          "after": 1550,
+          "changed": false
+        }
+      },
+      "proofs": [
+        {
+          "evidence_id": "ev-form-incident",
+          "source_ref": "data/synthetic-dataset/claims.json#/0",
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-001",
+            "incident": {
+              "date": "2026-11-17",
+              "type": "collision",
+              "description": "Lateral impact while parking."
+            },
+            "estimated_amount_eur": 1850,
+            "reported_by": "policyholder"
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-policy",
+          "source_ref": "data/synthetic-dataset/policies.json#/0",
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-001",
+            "product": "auto-premium",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "coverage": [
+              "collision_damage",
+              "theft",
+              "glass"
+            ],
+            "deductible_eur": 300
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-pdf-estimate",
+          "source_ref": "data/sample-claim/repair-estimate.txt",
+          "attributes": {
+            "document_format": "text/plain",
+            "reference": "DEV-001",
+            "estimate_date": "2026-11-18",
+            "amount_eur": 1850,
+            "currency": "EUR",
+            "damage_areas": [
+              "left_front_wing",
+              "left_front_door"
+            ],
+            "damage_areas_raw": [
+              "aile avant gauche",
+              "portiere avant gauche"
+            ]
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-c-01",
+          "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+          "attributes": {
+            "clause_id": "C-01",
+            "title": "Collision damage",
+            "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-c-03",
+          "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+          "attributes": {
+            "clause_id": "C-03",
+            "title": "Evidence requirement",
+            "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-c-05",
+          "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+          "attributes": {
+            "clause_id": "C-05",
+            "title": "Deductible",
+            "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+          },
+          "cited": true
+        }
+      ],
+      "checks": {
+        "nouvel identifiant dans la décision et le store": true,
+        "décision, route, risque et montant invariants": true
+      },
+      "status": "réussi",
+      "explanation": "Toutes les propriétés du scénario sont vérifiées."
+    },
+    {
+      "scenario": "franchise-augmentee",
+      "before": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1550
+      },
+      "change": {
+        "operation": "replace_field",
+        "path": "synthetic-dataset/policies.json",
+        "pointer": "/0/deductible_eur",
+        "policy_id": "POL-SYN-AUTO-001",
+        "before": 300,
+        "after": 400
+      },
+      "expected": {
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1450.0,
+        "proof": "Police modifiée citée dans la raison du montant."
+      },
+      "observed": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "covered",
+        "route": "automatic",
+        "fraud_score": 0.0,
+        "fraud_signals": [],
+        "eligible_amount_eur": 1450
+      },
+      "differences": {
+        "claim_id": {
+          "before": "CLM-SYN-001",
+          "after": "CLM-SYN-001",
+          "changed": false
+        },
+        "decision": {
+          "before": "covered",
+          "after": "covered",
+          "changed": false
+        },
+        "route": {
+          "before": "automatic",
+          "after": "automatic",
+          "changed": false
+        },
+        "fraud_score": {
+          "before": 0.0,
+          "after": 0.0,
+          "changed": false
+        },
+        "fraud_signals": {
+          "before": [],
+          "after": [],
+          "changed": false
+        },
+        "eligible_amount_eur": {
+          "before": 1550,
+          "after": 1450,
+          "changed": true
+        }
+      },
+      "proofs": [
+        {
+          "evidence_id": "ev-contract-policy",
+          "source_ref": "data/synthetic-dataset/policies.json#/0",
+          "attributes": {
+            "policy_id": "POL-SYN-AUTO-001",
+            "product": "auto-premium",
+            "effective_from": "2026-01-01",
+            "effective_to": "2026-12-31",
+            "coverage": [
+              "collision_damage",
+              "theft",
+              "glass"
+            ],
+            "deductible_eur": 400
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-pdf-estimate",
+          "source_ref": "data/sample-claim/repair-estimate.txt",
+          "attributes": {
+            "document_format": "text/plain",
+            "reference": "DEV-001",
+            "estimate_date": "2026-11-18",
+            "amount_eur": 1850,
+            "currency": "EUR",
+            "damage_areas": [
+              "left_front_wing",
+              "left_front_door"
+            ],
+            "damage_areas_raw": [
+              "aile avant gauche",
+              "portiere avant gauche"
+            ]
+          },
+          "cited": true
+        },
+        {
+          "evidence_id": "ev-contract-c-05",
+          "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+          "attributes": {
+            "clause_id": "C-05",
+            "title": "Deductible",
+            "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+          },
+          "cited": true
+        }
+      ],
+      "checks": {
+        "maintien de covered/automatic": true,
+        "risque invariant": true,
+        "montant conforme à la nouvelle franchise": true,
+        "franchise de la police modifiée citée": true
+      },
+      "status": "réussi",
+      "explanation": "Toutes les propriétés du scénario sont vérifiées."
+    }
+  ],
+  "counts": {
+    "réussi": 3,
+    "échoué": 0,
+    "non applicable": 0,
+    "erreur technique": 0
+  },
+  "original_inputs_sha256": {
+    "before": {
+      "synthetic-dataset/claims.json": "490bcdff1386fea155fca24b2cb6aeeadfd28af733e1e3ff83f868ecdd520c6f",
+      "synthetic-dataset/policies.json": "10d7fb6f2fc8d9d1ea615363750a3bcda97a36718692beb4f1e94abab7595282",
+      "synthetic-dataset/contracts/auto-policy-synthetic.md": "15416552dc8be7a37df9050a4774c3445b5caedd4727353c1066ea6f1fd57500",
+      "sample-claim/damage-left-side.svg": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+      "sample-claim/repair-estimate.txt": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db"
+    },
+    "after": {
+      "synthetic-dataset/claims.json": "490bcdff1386fea155fca24b2cb6aeeadfd28af733e1e3ff83f868ecdd520c6f",
+      "synthetic-dataset/policies.json": "10d7fb6f2fc8d9d1ea615363750a3bcda97a36718692beb4f1e94abab7595282",
+      "synthetic-dataset/contracts/auto-policy-synthetic.md": "15416552dc8be7a37df9050a4774c3445b5caedd4727353c1066ea6f1fd57500",
+      "sample-claim/damage-left-side.svg": "03aa8c99f0cdc1b504bebef5ece87b74e827a89b36994b53ad68b03324c00b06",
+      "sample-claim/repair-estimate.txt": "490d89f63885bc4236071b5000667a1e3bbd11e0a3cb1e3133f9274ba3d898db"
+    }
+  },
+  "originals_unchanged": true
+}

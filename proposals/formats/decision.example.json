@@ -1,0 +1,72 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550,
+  "citations": [
+    "ev-form-incident",
+    "ev-pdf-estimate",
+    "ev-contract-policy",
+    "ev-contract-c-01",
+    "ev-contract-c-03",
+    "ev-contract-c-05",
+    "ev-contract-c-04"
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "explanation": "Proposed example: collision covered, eligible amount 1550 EUR after deductible. No contradiction found in reviewed text inputs.",
+  "reasons": [
+    {
+      "code": "coverage",
+      "text": "The declared collision falls within the policy dates and collision coverage; the lateral incident and repair location are compatible in the reviewed text inputs.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate",
+        "ev-contract-policy",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "code": "repair_evidence",
+      "text": "An incident description and repair estimate are available.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate",
+        "ev-contract-c-03"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    },
+    {
+      "code": "amount",
+      "text": "Proposed eligible amount: 1850 EUR minus the 300 EUR deductible equals 1550 EUR.",
+      "evidence_ids": [
+        "ev-pdf-estimate",
+        "ev-contract-policy",
+        "ev-contract-c-05"
+      ],
+      "clause_ids": [
+        "C-05"
+      ]
+    },
+    {
+      "code": "risk",
+      "text": "No contradiction was identified by the proposed date and amount checks on these text inputs; a score of zero does not establish the absence of fraud.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate",
+        "ev-contract-c-04"
+      ],
+      "clause_ids": [
+        "C-04"
+      ]
+    }
+  ],
+  "errors": []
+}
