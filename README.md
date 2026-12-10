@@ -99,3 +99,7 @@ Après résolution du conflit README pendant l'intégration locale, les 103 test
 Lire le [brief](BRIEF.md), le [schéma EvidenceStore](contracts/evidence-store.schema.json), les [résultats attendus](RESULTS_EXPECTATIONS.md), la [checklist de rendu](SUBMISSION.md), le [guide de notation](EVALUATOR_GUIDE.md) et les [consignes de collaboration](COLLABORATION.md).
 
 Les fichiers de démonstration sont synthétiques. Ne commitez aucune donnée personnelle réelle ni aucun secret. VehiDE est un jeu externe optionnel pour de futurs travaux d'analyse d'images; vérifier sa licence et les conditions de redistribution avant toute utilisation.
+
+## Rapport de soumission
+
+Le rapport public de SQUAD_XYZ présente la méthode, les résultats et les limites. [Rapport de soumission](docs/report-draft.md)
