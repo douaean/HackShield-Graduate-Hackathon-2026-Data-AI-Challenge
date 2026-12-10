@@ -6,6 +6,8 @@ This note separates the deterministic decision evaluation from the optional loca
 
 The deterministic evaluator reads claim IDs from the synthetic dataset, runs the normal claim pipeline, and compares the outputs with `expected-results.json`. It checks the coverage decision, route, required clause citations, evidence-reference existence, technical failures, and a missing-estimate perturbation. Expected eligible amounts are compared only when defined; the four supplied expected-result records currently do not define an expected amount. Qualitative fraud labels are displayed but excluded from pass/fail because the benchmark does not define calibrated score thresholds or real fraud ground truth.
 
+One supplied synthetic case is labelled low-risk in the expected results, while its recorded date and amount discrepancies trigger heuristic risk signals and contract clause C-04 calls for review. Treat this as an inconsistency in the supplied case/label, not as proof that the heuristic score is calibrated or that a fraud false positive has been measured. Keep the discrepancy visible in the report and demo; do not tune the score to force agreement with that label.
+
 ## Reproduce the deterministic checks
 
 From the repository root in PowerShell, using the project virtual environment:

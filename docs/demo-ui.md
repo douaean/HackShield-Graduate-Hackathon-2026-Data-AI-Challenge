@@ -1,5 +1,9 @@
 # Démonstration Streamlit de VeriClaim
 
+## Statut après intégration
+
+L'interface Streamlit a été intégrée dans `BRANCH_SQUAD_XYZ` (commit `98a0388`). La vérification finale enregistrée sur cette branche compte 103 tests réussis. Le contrôle interactif ci-dessous a été effectué auparavant sur l'environnement Python 3.10 du coéquipier; le nombre de 98 tests correspond à cet instantané et n'est pas le total après intégration. Streamlit n'étant pas installé dans l'environnement utilisé pour la vérification finale, le démarrage de l'interface n'a pas été répété sur le commit d'intégration.
+
 L’interface présente les dossiers synthétiques, les décisions motivées, les preuves citées et l’audit « Et si… ? ». Elle appelle directement l’orchestrateur Python et l’audit existants. La recherche contractuelle est lexicale dans cette version.
 
 ## Installation et lancement sous PowerShell

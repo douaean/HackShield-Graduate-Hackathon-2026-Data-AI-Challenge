@@ -1,5 +1,7 @@
 # Performance du parcours lexical VeriClaim
 
+> **Portée de cette mesure :** le benchmark ci-dessous est un instantané du commit `4af8de6` sur `mustapha/non-rag-finalization`, avant l'intégration dans `BRANCH_SQUAD_XYZ`. Il mesure le parcours sans RAG de ce commit seulement. Après intégration, la suite compte 103 tests sur `BRANCH_SQUAD_XYZ` (`98a0388`), mais le benchmark de performance n'a pas été relancé sur ce commit. Ne présentez donc pas ces latences comme une mesure fraîche du commit d'intégration.
+
 Mesure effectuée le 10 décembre 2026 à 20:44 (UTC+01:00, Africa/Casablanca), sur `mustapha/non-rag-finalization` à partir de `4af8de6`. Windows AMD64, version 10.0.26300, et Python 3.10.0 dans `.venv`. La machine dispose d’un Intel Core i7-8750H à 2,20 GHz (12 processeurs logiques), de 15,88 Gio de RAM visibles, dont 2,40 Gio disponibles peu avant le run, et d’une GeForce GTX 1050 de 4 Gio. Le parcours mesuré utilise le CPU.
 
 ## Reproduction

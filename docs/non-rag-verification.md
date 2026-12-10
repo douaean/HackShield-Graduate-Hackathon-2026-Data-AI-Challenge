@@ -1,5 +1,7 @@
 # Vérification du parcours lexical de VeriClaim
 
+> **Instantané historique :** cette vérification a été exécutée sur `mustapha/non-rag-finalization` au commit `4af8de6`, avant l'intégration dans `BRANCH_SQUAD_XYZ`. Les résultats ci-dessous décrivent ce commit. La vérification post-intégration enregistrée sur `BRANCH_SQUAD_XYZ` (`98a0388`) compte 103 tests réussis; voir `docs/requirements-audit.md`. Les commandes d'évaluation et d'audit ci-dessous restent des résultats du commit historique, sauf si elles sont relancées sur la branche actuelle.
+
 - Début de la vérification le 10 décembre 2026 à 20:23:24 (UTC+01:00, Africa/Casablanca).
 - Branche `mustapha/non-rag-finalization`, commit `4af8de6d5427eb12597f545820c0d0587f1691fe`.
 - Microsoft Windows NT 10.0.26300.0, Python 3.10.0 dans `.venv`.

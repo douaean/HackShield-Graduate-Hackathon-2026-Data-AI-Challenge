@@ -1,12 +1,25 @@
 # Teammate tasks: finish the project outside RAG
 
+> **Status refresh (2026-12-10):** this file began as a pre-integration task plan. The teammate's branch has since been merged locally into `BRANCH_SQUAD_XYZ` at `98a0388`. The merged branch has a Streamlit demo UI and a recorded 103 passing tests, 4/4 expected deterministic decisions/routes, and 3/3 scenario-audit checks. The 98-test UI/non-RAG notes and the performance run on `mustapha/non-rag-finalization` are historical snapshots; the UI runtime and performance benchmark were not rerun in the post-integration environment. Image analysis remains out of scope and is disclosed as a limitation. The final presentation/demo and any required PDF/report remain to be prepared.
+
 ## Ownership
 
 **Saad owns the contract RAG implementation and its validation.** Please do not take over, rewrite, or block on the RAG code. Work on the items below independently; coordinate only where a final integration or shared demo needs the RAG command.
 
 ## Current project status
 
-The core claim pipeline, EvidenceStore, deterministic clause retrieval, risk heuristics, arbitration, scenario audit, and evaluation scripts are already present. The current limits are documented in `docs/SESSION_HANDOFF.md` and `docs/evaluation.md`.
+The core claim pipeline, EvidenceStore, deterministic clause retrieval, risk heuristics, arbitration, scenario audit, evaluation scripts, and Streamlit demo UI are present. The current limits are documented in `docs/requirements-audit.md` and `docs/evaluation.md`.
+
+| Work item | Status on `BRANCH_SQUAD_XYZ` at `98a0388` |
+| --- | --- |
+| T1 - Verify pipeline | Complete in recorded checks: 103 tests passed; deterministic evaluation 4/4 expected decisions/routes, 50/50 existing references; scenario audit 3/3. These are development-set checks. |
+| T2 - Second modality | Image analysis not implemented; the README and audit disclose this limitation. |
+| T3 - Setup documentation | README and UI instructions are present; clean-checkout verification remains to be confirmed. |
+| T4 - Evaluation and cost | Evaluation and performance notes exist. Performance timings are from the pre-integration commit and were not rerun at `98a0388`; local hardware/electricity costs remain unmeasured. |
+| T5 - Demo and presentation | Streamlit demo UI is integrated and was interactively checked on the teammate's earlier environment. A fresh post-integration UI run and the 5-8 minute presentation remain. |
+| T6 - Submission handoff | Submission cleanup, exact delivery-branch confirmation, and any required final report/PDF remain. |
+
+The task descriptions below record the original plan. Use the status table above for what has since been completed or remains open.
 
 The main unfinished submission work is multimodal evidence analysis, reproducible verification, a clear setup guide, measured performance/cost, and the final demo/presentation.
 

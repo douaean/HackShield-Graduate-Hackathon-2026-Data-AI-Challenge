@@ -69,7 +69,7 @@ Installez et démarrez Ollama, puis vérifiez que le modèle `qwen2.5:1.5b` est 
 & .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-001 --output-dir results/rag-demo/CLM-SYN-001 --rag --model qwen2.5:1.5b
 ```
 
-Les explications RAG sont protégées par des contrôles Python. Un statut `guarded` indique que ces contrôles ou replis ont été utilisés; ce statut ne garantit ni n'invalide à lui seul l'interprétation. Les résultats v4 et leurs limites sont détaillés dans [docs/RAG_NEXT_STEPS.md](docs/RAG_NEXT_STEPS.md).
+Les explications RAG sont protégées par des contrôles Python. Un statut `guarded` indique que ces contrôles ou replis ont été utilisés; ce statut ne garantit ni n'invalide à lui seul l'interprétation. Le dernier run des quatre dossiers sur la branche intégrée et ses limites sont détaillés dans [docs/RAG_NEXT_STEPS.md](docs/RAG_NEXT_STEPS.md).
 
 ## Évaluation et résultats consignés
 
@@ -88,9 +88,10 @@ Après résolution du conflit README pendant l'intégration locale, les 103 test
 
 - Les images sont inventoriées sans analyse; le devis de démonstration est lu comme texte UTF-8. L'OCR, les images et l'audio ne sont pas traités.
 - La recherche de clauses est lexicale sur un petit contrat synthétique, pas une recherche vectorielle à grande échelle.
-- Le score de risque utilise des règles heuristiques. Il n'est ni une probabilité ni une preuve de fraude; précision, rappel et F1 ne sont pas établis.
+- Le score de risque utilise des règles heuristiques non calibrées. Il n'est ni une probabilité ni une preuve de fraude; précision, rappel et F1 ne sont pas établis, faute de labels de fraude fiables et d'un jeu indépendant.
+- Un des dossiers synthétiques porte une étiquette attendue « risque faible » alors que ses données déclenchent des signaux de date et de montant et que la clause de revue demande une vérification. Signalez cette incohérence; ne présentez pas le score comme une validation de l'étiquette.
 - Les quatre cas ont servi au développement. Ils ne démontrent pas la généralisation à des sinistres réels.
-- Les coûts d'électricité et de matériel ne sont pas mesurés. La latence RAG doit être mesurée séparément de la latence sans RAG.
+- Pour le RAG servi par Ollama en local, aucun frais d'API hébergée n'est attendu si aucun service externe n'est appelé. Les coûts d'électricité et de matériel ne sont pas mesurés. Quatre durées RAG sont consignées séparément, mais l'échantillon est trop petit pour un p95 fiable ou une comparaison contrôlée à froid/à chaud.
 - L'interface est un prototype Streamlit; ce n'est pas un portail de gestion des sinistres en production.
 
 ## Documents du challenge

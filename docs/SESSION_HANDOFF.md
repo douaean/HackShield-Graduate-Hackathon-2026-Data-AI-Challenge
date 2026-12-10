@@ -1,6 +1,10 @@
 # Passation de session VeriClaim
 
-Branche de travail de Mustapha Zouid — `mustapha/decision-logic`. La branche commune actuelle est `BRANCH_SQUAD_XYZ`. Avant la livraison dans le fork `douaean`, vérifier que le nom de la branche de livraison correspond au nom exact de l’équipe inscrite. L’intégration dans la branche officielle de l’équipe reste à faire.
+## Mise à jour après intégration
+
+La branche `mustapha/decision-logic` a été intégrée localement dans `BRANCH_SQUAD_XYZ`, commit `98a0388`. Cette branche contient maintenant le prototype CLI et l'interface de démonstration Streamlit (`ui/app.py`). La vérification post-intégration consignée dans `docs/requirements-audit.md` rapporte 103 tests réussis, l'évaluation des quatre dossiers et trois scénarios d'audit réussis. L'interface a été validée auparavant sur l'environnement du coéquipier, mais son démarrage n'a pas été répété dans l'environnement post-intégration. Les anciennes sections de cette passation décrivent l'état pré-intégration et sont conservées comme historique; les tâches ci-dessous reflètent le statut actuel.
+
+La note d'origine concernait la branche de travail de Mustapha Zouid, `mustapha/decision-logic`, avant son intégration. La branche commune actuelle est `BRANCH_SQUAD_XYZ`; le commit `98a0388` contient cette intégration locale. Avant la publication finale dans le fork `douaean`, vérifier que le nom de la branche de livraison correspond au nom exact de l'équipe inscrite.
 
 ## Fonctionnalités terminées
 
@@ -37,7 +41,8 @@ Les images sont inventoriées sans analyse. L’extraction du devis porte sur le
 
 ## Suite du projet
 
-- Ajouter un affichage interactif des preuves et de leurs citations.
-- Finaliser le README et préparer le rapport PDF.
-- Préparer la démonstration du dossier couvert, de la revue et de l’audit.
-- Intégrer le travail dans la branche officielle d’équipe après vérification de son nom exact dans le fork.
+- L'affichage interactif des preuves et citations est présent dans l'interface Streamlit intégrée.
+- Finaliser la démonstration de 5 à 8 minutes et la présentation.
+- Préparer le rapport PDF si demandé par l'équipe et mettre à jour `SUBMISSION.md` selon les livrables réellement présents.
+- Refaire une installation propre et vérifier les commandes de remise sur l'environnement cible. Le rapport de performance existant appartient au commit pré-intégration; relancer le benchmark sur la branche finale si ses chiffres sont présentés comme ceux de la livraison.
+- Confirmer le nom exact de la branche de livraison attendu par l'équipe avant publication.
