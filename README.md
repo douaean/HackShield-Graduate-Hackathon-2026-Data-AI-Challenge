@@ -1,79 +1,100 @@
-# VeriClaim Hackathon
+# VeriClaim
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim est un prototype local de traitement de dossiers de sinistres automobiles synthétiques. Il valide un dossier, analyse un formulaire et un devis texte, conserve les résultats dans un EvidenceStore, recherche les clauses du contrat et produit une décision traçable avec des signaux de risque. Les dossiers incomplets ou ambigus peuvent être orientés vers une revue humaine.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+Le projet vise le niveau intermédiaire recommandé du challenge. L'analyse des photos, le traitement général des PDF/OCR et de l'audio ne sont pas implémentés; les images fournies sont seulement inventoriées.
 
-## Demarrage rapide
-
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
-
-Pour exécuter l'analyse contractuelle RAG locale avec Ollama, voir [docs/contract-rag.md](docs/contract-rag.md).
-
-Pour l'état du projet face aux exigences du challenge, voir [docs/requirements-audit.md](docs/requirements-audit.md).
-
-## Travail demande aux equipes
-
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
+## Architecture
 
 ```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+Validation → extraction formulaire et devis texte
+           → EvidenceStore → recherche lexicale des clauses
+           → contrôles déterministes de risque et cohérence
+           → arbitre → décision, citations et revue si nécessaire
 ```
 
-## Services optionnels
+L'arbitre reçoit l'EvidenceStore validé, pas les pièces brutes. Les citations de preuves doivent pointer vers des `evidence_id` existants. Le corrigé n'est utilisé que par l'évaluateur.
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+Le RAG contractuel est une option locale derrière `--rag`. Il utilise Ollama et explique les clauses retrouvées; il ne choisit pas la décision, la route, le score de risque ou le montant. La recherche actuelle est lexicale et déterministe. Voir [configuration et limites du RAG](docs/contract-rag.md).
 
-## Licence des donnees
+## Installation sous Windows
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+La version de référence est Python 3.10. Depuis PowerShell à la racine du dépôt:
+
+```powershell
+py -3.10 -m venv .venv
+& .\.venv\Scripts\python.exe --version
+& .\.venv\Scripts\python.exe -m pip install -r requirements-decision.txt
+& .\.venv\Scripts\python.exe -m pip check
+```
+
+Si le lanceur `py` n'est pas disponible, utilisez l'exécutable de votre installation Python 3.10 pour créer `.venv`. Le parcours CLI et les données de démonstration fonctionnent localement sans clé API.
+
+## Exécuter le prototype
+
+```powershell
+# Dossier complet
+& .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-001 --output-dir results/demo/CLM-SYN-001
+
+# Dossier incomplet, qui doit passer en revue humaine
+& .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-002 --output-dir results/demo/CLM-SYN-002
+
+# Tests, évaluation des quatre cas et scénarios « Et si… ? »
+& .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+& .\.venv\Scripts\python.exe -B -m vericlaim.evaluation --output-dir results/evaluation
+& .\.venv\Scripts\python.exe -B -m vericlaim.scenario_audit --claim-id CLM-SYN-001 --output-dir results/scenario-audit
+
+# Performance locale sans RAG
+& .\.venv\Scripts\python.exe -B -m vericlaim.performance --output-dir results/performance
+```
+
+Pour chaque dossier, le CLI écrit `evidence-store.json`, `decision.json` et `run-metadata.json`. Les commandes d'évaluation, d'audit et de performance créent chacune un nouveau dossier `run-*`. Choisissez un nouveau dossier de sortie pour un traitement individuel, ou utilisez `--overwrite` si vous souhaitez remplacer ses sorties.
+
+### Lancer l'interface de démonstration
+
+Installez les dépendances de l'interface séparément:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -r requirements-ui.txt -c requirements-decision.txt
+& .\.venv\Scripts\python.exe -B -m streamlit run ui/app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+```
+
+Ouvrez `http://127.0.0.1:8501`. L'interface permet d'analyser un dossier, consulter les preuves citées et lancer l'audit de scénarios. Pour le parcours de démonstration, voir [docs/demo-ui.md](docs/demo-ui.md).
+
+### Lancer le RAG local
+
+Installez et démarrez Ollama, puis vérifiez que le modèle `qwen2.5:1.5b` est installé. Exemple:
+
+```powershell
+& .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-001 --output-dir results/rag-demo/CLM-SYN-001 --rag --model qwen2.5:1.5b
+```
+
+Les explications RAG sont protégées par des contrôles Python. Un statut `guarded` indique que ces contrôles ou replis ont été utilisés; ce statut ne garantit ni n'invalide à lui seul l'interprétation. Les résultats v4 et leurs limites sont détaillés dans [docs/RAG_NEXT_STEPS.md](docs/RAG_NEXT_STEPS.md).
+
+## Évaluation et résultats consignés
+
+Les rapports et protocoles sont dans:
+
+- [Évaluation du système](docs/evaluation.md) — protocole, décisions, références, latence séparée du RAG et limites.
+- [Vérification non-RAG](docs/non-rag-verification.md) — commandes et sorties de vérification du parcours lexical.
+- [Mesure de performance](docs/performance.md) — échauffement, 20 passages mesurés par dossier, statistiques et environnement local.
+- [Audit des exigences](docs/requirements-audit.md) — comparaison au brief du challenge.
+
+Les anciens rapports indiquent 4/4 décisions, 4/4 routes, 50/50 références existantes et un cas perturbé correctement dirigé vers une revue humaine. Ces dossiers ont déjà servi au développement: ce ne sont pas des résultats d'évaluation indépendante. La mesure de performance est celle du chemin local sans Ollama. Les scores de fraude sont heuristiques et non calibrés; le taux de références mesure leur existence, pas le soutien sémantique de chaque conclusion.
+
+Après résolution du conflit README pendant l'intégration locale, les 103 tests automatisés passent et `pip check` ne signale aucune dépendance cassée. Streamlit n'est pas installé dans cet environnement de travail, donc l'interface n'a pas été relancée ici. Pour la vérifier, installez les dépendances UI ci-dessus et suivez [le parcours de démonstration](docs/demo-ui.md). L'évaluation et l'audit enregistrés sur la branche du coéquipier sont des résultats historiques; relancez-les après toute modification du pipeline.
+
+## Limites actuelles
+
+- Les images sont inventoriées sans analyse; le devis de démonstration est lu comme texte UTF-8. L'OCR, les images et l'audio ne sont pas traités.
+- La recherche de clauses est lexicale sur un petit contrat synthétique, pas une recherche vectorielle à grande échelle.
+- Le score de risque utilise des règles heuristiques. Il n'est ni une probabilité ni une preuve de fraude; précision, rappel et F1 ne sont pas établis.
+- Les quatre cas ont servi au développement. Ils ne démontrent pas la généralisation à des sinistres réels.
+- Les coûts d'électricité et de matériel ne sont pas mesurés. La latence RAG doit être mesurée séparément de la latence sans RAG.
+- L'interface est un prototype Streamlit; ce n'est pas un portail de gestion des sinistres en production.
+
+## Documents du challenge
+
+Lire le [brief](BRIEF.md), le [schéma EvidenceStore](contracts/evidence-store.schema.json), les [résultats attendus](RESULTS_EXPECTATIONS.md), la [checklist de rendu](SUBMISSION.md), le [guide de notation](EVALUATOR_GUIDE.md) et les [consignes de collaboration](COLLABORATION.md).
+
+Les fichiers de démonstration sont synthétiques. Ne commitez aucune donnée personnelle réelle ni aucun secret. VehiDE est un jeu externe optionnel pour de futurs travaux d'analyse d'images; vérifier sa licence et les conditions de redistribution avant toute utilisation.

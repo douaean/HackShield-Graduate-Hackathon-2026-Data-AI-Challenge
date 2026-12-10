@@ -1,0 +1,162 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident",
+      "source_type": "form",
+      "source_ref": "data/synthetic-dataset/claims.json#/2",
+      "claim": "Informations déclarées dans le formulaire de sinistre.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "incident": {
+          "date": "2026-11-25",
+          "type": "collision",
+          "description": "Major damage reported after an alleged overnight incident."
+        },
+        "estimated_amount_eur": 9800,
+        "reported_by": "policyholder"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-policy",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/policies.json#/2",
+      "claim": "Informations de la police associée par son identifiant.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "product": "auto-standard",
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage"
+        ],
+        "deductible_eur": 750
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate",
+      "source_type": "pdf",
+      "source_ref": "data/sample-claim/repair-estimate.txt",
+      "claim": "Devis DEV-001 du 2026-11-18, total 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "document_format": "text/plain",
+        "reference": "DEV-001",
+        "estimate_date": "2026-11-18",
+        "amount_eur": 1850,
+        "currency": "EUR",
+        "damage_areas": [
+          "left_front_wing",
+          "left_front_door"
+        ],
+        "damage_areas_raw": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+      "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+      "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.8,
+    "signals": [
+      "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+      "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+      "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+    ],
+    "damage_check": {
+      "status": "insufficient",
+      "observations": {
+        "declared": {
+          "description": "Major damage reported after an alleged overnight incident.",
+          "zones": [],
+          "sides": []
+        },
+        "estimate": {
+          "parts": [
+            "left_front_wing",
+            "left_front_door"
+          ],
+          "zones": [
+            "lateral"
+          ],
+          "sides": [
+            "left"
+          ],
+          "unknown_parts": []
+        }
+      },
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "rule": "location_unavailable",
+      "reason": "La zone déclarée ou une pièce du devis manque ou ne peut pas être interprétée.",
+      "unchecked_dimensions": [
+        "part",
+        "side",
+        "zone"
+      ],
+      "limits": [
+        "Comparaison lexicale des zones et du côté explicitement déclaré.",
+        "La liste du devis peut être partielle. La comparaison ne vérifie ni la causalité, ni la fraude, ni les images."
+      ]
+    }
+  }
+}
