@@ -1,0 +1,11 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "total_seconds": 4.265708999999333,
+  "images": [
+    {
+      "source_ref": "data/sample-claim/damage-front-bumper.svg",
+      "exists": true,
+      "analyzed": false
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident",
+      "source_type": "form",
+      "source_ref": "data/synthetic-dataset/claims.json#/2",
+      "claim": "Informations déclarées dans le formulaire de sinistre.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "incident": {
+          "date": "2026-11-25",
+          "type": "collision",
+          "description": "Major damage reported after an alleged overnight incident."
+        },
+        "estimated_amount_eur": 9800,
+        "reported_by": "policyholder"
+      }
+    },
+    {
+      "evidence_id": "ev-contract-policy",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/policies.json#/2",
+      "claim": "Informations de la police associée par son identifiant.",
+      "confidence": 1.0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "product": "auto-standard",
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage"
+        ],
+        "deductible_eur": 750
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate",
+      "source_type": "pdf",
+      "source_ref": "data/sample-claim/repair-estimate.txt",
+      "claim": "Devis DEV-001 du 2026-11-18, total 1850 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "document_format": "text/plain",
+        "reference": "DEV-001",
+        "estimate_date": "2026-11-18",
+        "amount_eur": 1850,
+        "currency": "EUR",
+        "damage_areas": [
+          "left_front_wing",
+          "left_front_door"
+        ],
+        "damage_areas_raw": [
+          "aile avant gauche",
+          "portiere avant gauche"
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-01",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+      "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-01",
+        "title": "Collision damage",
+        "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-03",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+      "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-03",
+        "title": "Evidence requirement",
+        "text": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-04",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+      "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-04",
+        "title": "Fraud review",
+        "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud."
+      }
+    },
+    {
+      "evidence_id": "ev-contract-c-05",
+      "source_type": "contract",
+      "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+      "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "clause_id": "C-05",
+        "title": "Deductible",
+        "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount."
+      }
+    }
+  ],
+  "fraud": {
+    "score": 0.8,
+    "signals": [
+      "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+      "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "issues": [
+      "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+      "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+    ],
+    "damage_check": {
+      "status": "insufficient",
+      "observations": {
+        "declared": {
+          "description": "Major damage reported after an alleged overnight incident.",
+          "zones": [],
+          "sides": []
+        },
+        "estimate": {
+          "parts": [
+            "left_front_wing",
+            "left_front_door"
+          ],
+          "zones": [
+            "lateral"
+          ],
+          "sides": [
+            "left"
+          ],
+          "unknown_parts": []
+        }
+      },
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "rule": "location_unavailable",
+      "reason": "La zone déclarée ou une pièce du devis manque ou ne peut pas être interprétée.",
+      "unchecked_dimensions": [
+        "part",
+        "side",
+        "zone"
+      ],
+      "limits": [
+        "Comparaison lexicale des zones et du côté explicitement déclaré.",
+        "La liste du devis peut être partielle. La comparaison ne vérifie ni la causalité, ni la fraude, ni les images."
+      ]
+    }
+  },
+  "contract_rag": {
+    "model": "qwen2.5:1.5b",
+    "status": "guarded",
+    "retrieved_clause_ids": [
+      "C-01",
+      "C-03",
+      "C-04",
+      "C-05"
+    ],
+    "computed_checks": {
+      "policy_period": {
+        "status": "within",
+        "incident_date": "2026-11-25",
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-contract-policy"
+        ]
+      },
+      "damage_consistency": {
+        "status": "insufficient",
+        "unchecked_dimensions": [
+          "part",
+          "side",
+          "zone"
+        ],
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-pdf-estimate"
+        ],
+        "limits": [
+          "Comparaison lexicale des zones et du côté explicitement déclaré.",
+          "La liste du devis peut être partielle. La comparaison ne vérifie ni la causalité, ni la fraude, ni les images."
+        ]
+      },
+      "repair_amount_after_deductible": {
+        "status": "computed",
+        "estimate_eur": "1850",
+        "deductible_eur": "750",
+        "eligible_amount_eur": "1100.00",
+        "evidence_ids": [
+          "ev-pdf-estimate",
+          "ev-contract-policy"
+        ]
+      },
+      "history_evidence": {
+        "available": false,
+        "evidence_ids": []
+      },
+      "document_availability": {
+        "incident_description": "available",
+        "repair_estimate": "available",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-pdf-estimate"
+        ]
+      },
+      "recorded_risk_signals": {
+        "signals": [
+          "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+          "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+        ],
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-pdf-estimate"
+        ]
+      }
+    },
+    "assessments": [
+      {
+        "clause_id": "C-01",
+        "assessment": "unclear",
+        "explanation": "Computed policy-period check: within (2026-11-25 against 2026-06-01 to 2026-12-31). Damage check: insufficient; unchecked dimensions: part, side, zone. The RAG assessment was not accepted; this does not make the final claim decision.",
+        "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-contract-policy"
+        ],
+        "origin": "python_guardrail"
+      },
+      {
+        "clause_id": "C-03",
+        "assessment": "unclear",
+        "explanation": "The incident description is present; the repair estimate is present. This pipeline does not assess whether damage evidence is reasonable.",
+        "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-pdf-estimate"
+        ],
+        "origin": "python_guardrail"
+      },
+      {
+        "clause_id": "C-04",
+        "assessment": "supports",
+        "explanation": "Structured checks flagged: ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate] MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate] History evidence was not supplied, so the comparison is incomplete. These signals require review under C-04 but do not prove fraud.",
+        "quote": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+        "evidence_ids": [
+          "ev-form-incident",
+          "ev-pdf-estimate"
+        ],
+        "origin": "python_guardrail"
+      },
+      {
+        "clause_id": "C-05",
+        "assessment": "supports",
+        "explanation": "Python computed 1850 EUR minus 750 EUR as 1100.00 EUR. C-05 applies only if the claim is accepted; this does not decide acceptance.",
+        "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+        "evidence_ids": [
+          "ev-contract-policy",
+          "ev-pdf-estimate"
+        ],
+        "origin": "python_guardrail"
+      }
+    ],
+    "guardrail_events": [
+      {
+        "clause_id": "C-01",
+        "code": "assessment_guarded",
+        "message": "The model omitted evidence required for this clause."
+      },
+      {
+        "clause_id": "C-03",
+        "code": "assessment_guarded",
+        "message": "The model omitted the estimate or its availability check."
+      },
+      {
+        "clause_id": "C-04",
+        "code": "assessment_guarded",
+        "message": "C-04 cannot rule out historical contradictions when no history evidence was provided."
+      },
+      {
+        "clause_id": "C-05",
+        "code": "assessment_guarded",
+        "message": "A C-05 interpretation must cite both the policy and repair estimate."
+      }
+    ]
+  }
+}

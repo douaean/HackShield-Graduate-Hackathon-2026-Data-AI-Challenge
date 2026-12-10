@@ -1,0 +1,53 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.8,
+  "fraud_signals": [
+    "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 10 jour(s) avant l’incident du 2026-11-28. [ev-form-incident, ev-pdf-estimate]",
+    "MATERIAL_AMOUNT_MISMATCH Déclaré 3100 EUR, devis 1850 EUR. Écart 1250 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+  ],
+  "eligible_amount_eur": 0,
+  "citations": [
+    "ev-form-incident",
+    "ev-contract-policy",
+    "ev-contract-c-02",
+    "ev-pdf-estimate"
+  ],
+  "confidence": 0.8,
+  "needs_human_review": false,
+  "explanation": "La déclaration identifie une panne mécanique sans collision, exclue par C-02 pour les dommages collision. Devis du 2026-11-18, 10 jour(s) avant l’incident du 2026-11-28. Déclaré 3100 EUR, devis 1850 EUR. Écart 1250 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR).",
+  "reasons": [
+    {
+      "code": "mechanical_exclusion",
+      "text": "La déclaration identifie une panne mécanique sans collision, exclue par C-02 pour les dommages collision.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-contract-policy",
+        "ev-contract-c-02"
+      ],
+      "clause_ids": [
+        "C-02"
+      ]
+    },
+    {
+      "code": "ESTIMATE_BEFORE_INCIDENT",
+      "text": "Devis du 2026-11-18, 10 jour(s) avant l’incident du 2026-11-28.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "clause_ids": []
+    },
+    {
+      "code": "MATERIAL_AMOUNT_MISMATCH",
+      "text": "Déclaré 3100 EUR, devis 1850 EUR. Écart 1250 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR).",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "clause_ids": []
+    }
+  ],
+  "errors": []
+}

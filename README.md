@@ -15,6 +15,10 @@ Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre re
 7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
 8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
 
+Pour exécuter l'analyse contractuelle RAG locale avec Ollama, voir [docs/contract-rag.md](docs/contract-rag.md).
+
+Pour l'état du projet face aux exigences du challenge, voir [docs/requirements-audit.md](docs/requirements-audit.md).
+
 ## Travail demande aux equipes
 
 Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.

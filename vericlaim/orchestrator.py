@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from .contract_retrieval import ContractFormatError, load_clauses
+from .contract_rag import ContractRAGError, analyze_contract
 from .decision_contract import DecisionValidationError, _STORE_VALIDATOR, _validate_schema
 from .decision_pipeline import DecisionPipelineError, analyze_evidence
 from .extraction.claim_extractor import extract_claim_evidence
@@ -78,8 +79,11 @@ def _export(output_dir, result, inventory, started, overwrite):
                 if overwrite:
                     (staging / name).replace(destination)
                 else:
-                    os.link(staging / name, destination)
-                    published.append(destination)
+                    # Exclusive creation preserves the no-overwrite guarantee without
+                    # relying on hard-link support from the filesystem.
+                    with destination.open("xb") as output:
+                        published.append(destination)
+                        output.write((staging / name).read_bytes())
     except (OSError, ValueError) as error:
         if isinstance(error, DecisionPipelineError):
             raise
@@ -91,6 +95,7 @@ def _export(output_dir, result, inventory, started, overwrite):
 
 def run_claim(
     claim_id: str, output_dir: Path, *, overwrite: bool = False, data_root: Path = _DATA_ROOT,
+    use_rag: bool = False, rag_model: str | None = None,
 ) -> dict:
     """Validate, extract, analyze and export one dossier."""
     started = perf_counter()
@@ -114,6 +119,16 @@ def run_claim(
     contract_ref = f"{data_root.resolve().name}/{_CONTRACT.as_posix()}"
     clauses = tuple(replace(clause, source_ref=f"{contract_ref}#{clause.clause_id}") for clause in clauses)
     result = analyze_evidence(store, clauses)
+    if use_rag:
+        try:
+            result["evidence_store"]["contract_rag"] = analyze_contract(
+                result["evidence_store"], clauses, model=rag_model,
+            )
+            _validate_schema(_STORE_VALIDATOR, result["evidence_store"], "evidence_store_invalid")
+        except ContractRAGError as error:
+            raise DecisionPipelineError("contract_rag", error.code, error.message) from error
+        except DecisionValidationError as error:
+            raise DecisionPipelineError("contract_rag", error.code, error.message) from error
     inventory = [
         {"source_ref": attachment.reference, "exists": attachment.exists, "analyzed": False}
         for attachment in inputs.attachments

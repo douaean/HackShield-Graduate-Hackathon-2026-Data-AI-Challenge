@@ -1,0 +1,59 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550,
+  "citations": [
+    "ev-form-incident",
+    "ev-contract-policy",
+    "ev-pdf-estimate",
+    "ev-contract-c-01",
+    "ev-contract-c-03",
+    "ev-contract-c-05"
+  ],
+  "confidence": 0.8,
+  "needs_human_review": false,
+  "explanation": "La collision entre dans la période et la garantie de la police. Les deux sources concordent sur la zone générale. Le côté reste non vérifié. La description de l’incident et le devis documentent le dommage déclaré. Devis de 1850 EUR moins franchise de 300 EUR, avec un minimum de zéro et un arrondi au centime : 1550 EUR.",
+  "reasons": [
+    {
+      "code": "collision_coverage",
+      "text": "La collision entre dans la période et la garantie de la police. Les deux sources concordent sur la zone générale. Le côté reste non vérifié.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-contract-policy",
+        "ev-pdf-estimate",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "code": "repair_evidence",
+      "text": "La description de l’incident et le devis documentent le dommage déclaré.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate",
+        "ev-contract-c-03"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    },
+    {
+      "code": "eligible_amount",
+      "text": "Devis de 1850 EUR moins franchise de 300 EUR, avec un minimum de zéro et un arrondi au centime : 1550 EUR.",
+      "evidence_ids": [
+        "ev-pdf-estimate",
+        "ev-contract-policy",
+        "ev-contract-c-05"
+      ],
+      "clause_ids": [
+        "C-05"
+      ]
+    }
+  ],
+  "errors": []
+}
