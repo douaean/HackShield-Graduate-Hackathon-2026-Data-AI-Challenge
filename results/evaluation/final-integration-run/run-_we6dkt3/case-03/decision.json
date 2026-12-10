@@ -1,0 +1,66 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "human_review",
+  "route": "fraud_review",
+  "fraud_score": 0.8,
+  "fraud_signals": [
+    "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+    "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+  ],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident",
+    "ev-pdf-estimate",
+    "ev-contract-c-04",
+    "ev-contract-policy",
+    "ev-contract-c-01"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Les contradictions relevées justifient une revue spécialisée selon C-04. C-01 conditionne la couverture à la période de validité de la police et à la cohérence des dommages avec l’événement déclaré. La police inclut la garantie collision et la date déclarée (2026-11-25) se situe dans sa période de validité (2026-06-01 au 2026-12-31). Les contradictions matérielles empêchent de conclure automatiquement à la couverture. Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR).",
+  "reasons": [
+    {
+      "code": "material_contradiction",
+      "text": "Les contradictions relevées justifient une revue spécialisée selon C-04.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate",
+        "ev-contract-c-04"
+      ],
+      "clause_ids": [
+        "C-04"
+      ]
+    },
+    {
+      "code": "collision_coverage_pending",
+      "text": "C-01 conditionne la couverture à la période de validité de la police et à la cohérence des dommages avec l’événement déclaré. La police inclut la garantie collision et la date déclarée (2026-11-25) se situe dans sa période de validité (2026-06-01 au 2026-12-31). Les contradictions matérielles empêchent de conclure automatiquement à la couverture.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-contract-policy",
+        "ev-contract-c-01"
+      ],
+      "clause_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "code": "ESTIMATE_BEFORE_INCIDENT",
+      "text": "Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "clause_ids": []
+    },
+    {
+      "code": "MATERIAL_AMOUNT_MISMATCH",
+      "text": "Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR).",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-pdf-estimate"
+      ],
+      "clause_ids": []
+    }
+  ],
+  "errors": []
+}

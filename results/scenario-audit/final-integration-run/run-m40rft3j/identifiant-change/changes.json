@@ -1,0 +1,11 @@
+{
+  "scenario": "identifiant-change",
+  "change": {
+    "operation": "replace_field",
+    "path": "synthetic-dataset/claims.json",
+    "pointer": "/0/claim_id",
+    "before": "CLM-SYN-001",
+    "after": "CLM-SYN-001-AUDIT"
+  },
+  "reason": null
+}

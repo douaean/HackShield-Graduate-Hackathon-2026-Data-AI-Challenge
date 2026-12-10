@@ -1,0 +1,187 @@
+{
+  "evaluation_set": "development",
+  "independent_evaluation": false,
+  "metrics": {
+    "decision_accuracy": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "route_accuracy": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "human_referrals": {
+      "count": 2,
+      "total": 4,
+      "rate": 0.5
+    },
+    "case_passes": {
+      "count": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "reference_existence": {
+      "count": 50,
+      "total": 50,
+      "rate": 1.0
+    },
+    "technical_failures": 0,
+    "qualitative_risk_not_evaluated": 4,
+    "mean_latency_seconds": 0.0310052750005525
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "observed_decision": "covered",
+      "expected_route": "automatic",
+      "observed_route": "automatic",
+      "expected_amount_defined": false,
+      "expected_amount_eur": null,
+      "observed_amount_eur": 1550,
+      "expected_fraud_risk": "low",
+      "fraud_score": 0.0,
+      "observed_fraud_signals": [],
+      "fraud_risk_comparison": "non évaluée",
+      "expected_clauses": [
+        "C-01",
+        "C-05"
+      ],
+      "observed_clauses": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ],
+      "references_existing": 16,
+      "references_emitted": 16,
+      "references_valid": true,
+      "latency_seconds": 0.035913600000640145,
+      "decision_correct": true,
+      "route_correct": true,
+      "technical_failure": false,
+      "passed": true,
+      "reason": "Conforme aux critères comparés.",
+      "artifacts": "case-01"
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "human_review",
+      "observed_decision": "human_review",
+      "expected_route": "human_review",
+      "observed_route": "human_review",
+      "expected_amount_defined": false,
+      "expected_amount_eur": null,
+      "observed_amount_eur": null,
+      "expected_fraud_risk": "unknown",
+      "fraud_score": 0.0,
+      "observed_fraud_signals": [],
+      "fraud_risk_comparison": "non évaluée",
+      "expected_clauses": [
+        "C-03"
+      ],
+      "observed_clauses": [
+        "C-03"
+      ],
+      "references_existing": 8,
+      "references_emitted": 8,
+      "references_valid": true,
+      "latency_seconds": 0.028747700000167242,
+      "decision_correct": true,
+      "route_correct": true,
+      "technical_failure": false,
+      "passed": true,
+      "reason": "Conforme aux critères comparés.",
+      "artifacts": "case-02"
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "human_review",
+      "observed_decision": "human_review",
+      "expected_route": "fraud_review",
+      "observed_route": "fraud_review",
+      "expected_amount_defined": false,
+      "expected_amount_eur": null,
+      "observed_amount_eur": null,
+      "expected_fraud_risk": "high",
+      "fraud_score": 0.8,
+      "observed_fraud_signals": [
+        "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l’incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+        "MATERIAL_AMOUNT_MISMATCH Déclaré 9800 EUR, devis 1850 EUR. Écart 7950 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+      ],
+      "fraud_risk_comparison": "non évaluée",
+      "expected_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "observed_clauses": [
+        "C-01",
+        "C-04"
+      ],
+      "references_existing": 15,
+      "references_emitted": 15,
+      "references_valid": true,
+      "latency_seconds": 0.034887499999967986,
+      "decision_correct": true,
+      "route_correct": true,
+      "technical_failure": false,
+      "passed": true,
+      "reason": "Conforme aux critères comparés.",
+      "artifacts": "case-03"
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "observed_decision": "not_covered",
+      "expected_route": "automatic",
+      "observed_route": "automatic",
+      "expected_amount_defined": false,
+      "expected_amount_eur": null,
+      "observed_amount_eur": 0,
+      "expected_fraud_risk": "low",
+      "fraud_score": 0.8,
+      "observed_fraud_signals": [
+        "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 10 jour(s) avant l’incident du 2026-11-28. [ev-form-incident, ev-pdf-estimate]",
+        "MATERIAL_AMOUNT_MISMATCH Déclaré 3100 EUR, devis 1850 EUR. Écart 1250 EUR, supérieur à 500 EUR et à 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+      ],
+      "fraud_risk_comparison": "non évaluée",
+      "expected_clauses": [
+        "C-02"
+      ],
+      "observed_clauses": [
+        "C-02"
+      ],
+      "references_existing": 11,
+      "references_emitted": 11,
+      "references_valid": true,
+      "latency_seconds": 0.024472300001434633,
+      "decision_correct": true,
+      "route_correct": true,
+      "technical_failure": false,
+      "passed": true,
+      "reason": "Conforme aux critères comparés.",
+      "artifacts": "case-04"
+    }
+  ],
+  "perturbation": {
+    "claim_id": "CLM-SYN-001",
+    "removed_estimate": "data/sample-claim/repair-estimate.txt",
+    "latency_seconds": 0.03598950000014156,
+    "passed": true,
+    "decision": "human_review",
+    "route": "human_review",
+    "eligible_amount_eur": null,
+    "baseline_fraud_score": 0.0,
+    "fraud_score": 0.0,
+    "no_new_risk": true,
+    "missing_check_cited": true,
+    "citations": [
+      "ev-form-incident",
+      "ev-contract-policy",
+      "ev-form-estimate-check",
+      "ev-contract-c-03"
+    ],
+    "reason": "Devis manquant cité en revue humaine, risque inchangé."
+  }
+}
