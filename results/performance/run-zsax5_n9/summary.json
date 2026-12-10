@@ -1,0 +1,201 @@
+{
+  "started_at_utc": "2026-12-10T19:44:18.703190+00:00",
+  "environment": {
+    "python": "3.10.0",
+    "system": "Windows",
+    "release": "10",
+    "version": "10.0.26300",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "logical_cpus": 12
+  },
+  "warmup_per_claim": 1,
+  "measured_per_claim": 20,
+  "clock": "perf_counter",
+  "scope": "from run_claim invocation to return or exception, including export",
+  "p95": "nearest rank: sorted sample at 1-based position ceil(0.95 * n)",
+  "claims": {
+    "CLM-SYN-001": {
+      "warmup": {
+        "attempts": 1,
+        "successes": 1,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 16.662300000461983,
+          "median_ms": 16.662300000461983,
+          "p95_ms": 16.662300000461983
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "measured": {
+        "attempts": 20,
+        "successes": 20,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 16.874539999935223,
+          "median_ms": 16.91725000000588,
+          "p95_ms": 19.67419999982667
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "stability": {
+        "successful_attempts_compared": 21,
+        "stable": true,
+        "reference_values": {
+          "decision": "covered",
+          "route": "automatic",
+          "eligible_amount_eur": 1550,
+          "fraud_score": 0.0,
+          "fraud_signals": []
+        },
+        "mismatches": []
+      }
+    },
+    "CLM-SYN-002": {
+      "warmup": {
+        "attempts": 1,
+        "successes": 1,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 13.645899999573885,
+          "median_ms": 13.645899999573885,
+          "p95_ms": 13.645899999573885
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "measured": {
+        "attempts": 20,
+        "successes": 20,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 16.228055000055974,
+          "median_ms": 15.977200000179437,
+          "p95_ms": 18.978899999638088
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "stability": {
+        "successful_attempts_compared": 21,
+        "stable": true,
+        "reference_values": {
+          "decision": "human_review",
+          "route": "human_review",
+          "eligible_amount_eur": null,
+          "fraud_score": 0.0,
+          "fraud_signals": []
+        },
+        "mismatches": []
+      }
+    },
+    "CLM-SYN-003": {
+      "warmup": {
+        "attempts": 1,
+        "successes": 1,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 17.168000000310712,
+          "median_ms": 17.168000000310712,
+          "p95_ms": 17.168000000310712
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "measured": {
+        "attempts": 20,
+        "successes": 20,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 19.917390000000523,
+          "median_ms": 19.02700000027835,
+          "p95_ms": 25.395199999366014
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "stability": {
+        "successful_attempts_compared": 21,
+        "stable": true,
+        "reference_values": {
+          "decision": "human_review",
+          "route": "fraud_review",
+          "eligible_amount_eur": null,
+          "fraud_score": 0.8,
+          "fraud_signals": [
+            "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 7 jour(s) avant l\u2019incident du 2026-11-25. [ev-form-incident, ev-pdf-estimate]",
+            "MATERIAL_AMOUNT_MISMATCH D\u00e9clar\u00e9 9800 EUR, devis 1850 EUR. \u00c9cart 7950 EUR, sup\u00e9rieur \u00e0 500 EUR et \u00e0 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+          ]
+        },
+        "mismatches": []
+      }
+    },
+    "CLM-SYN-004": {
+      "warmup": {
+        "attempts": 1,
+        "successes": 1,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 15.481500000532833,
+          "median_ms": 15.481500000532833,
+          "p95_ms": 15.481500000532833
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "measured": {
+        "attempts": 20,
+        "successes": 20,
+        "errors": 0,
+        "success_latency": {
+          "mean_ms": 17.5422149998667,
+          "median_ms": 16.15404999938619,
+          "p95_ms": 20.811200000025565
+        },
+        "error_latency": {
+          "mean_ms": null,
+          "median_ms": null,
+          "p95_ms": null
+        }
+      },
+      "stability": {
+        "successful_attempts_compared": 21,
+        "stable": true,
+        "reference_values": {
+          "decision": "not_covered",
+          "route": "automatic",
+          "eligible_amount_eur": 0,
+          "fraud_score": 0.8,
+          "fraud_signals": [
+            "ESTIMATE_BEFORE_INCIDENT Devis du 2026-11-18, 10 jour(s) avant l\u2019incident du 2026-11-28. [ev-form-incident, ev-pdf-estimate]",
+            "MATERIAL_AMOUNT_MISMATCH D\u00e9clar\u00e9 3100 EUR, devis 1850 EUR. \u00c9cart 1250 EUR, sup\u00e9rieur \u00e0 500 EUR et \u00e0 20 % du devis (370.00 EUR). [ev-form-incident, ev-pdf-estimate]"
+          ]
+        },
+        "mismatches": []
+      }
+    }
+  }
+}
