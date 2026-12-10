@@ -51,5 +51,5 @@ La decision de couverture `not_covered` par C-02 est conforme au resultat attend
 - Images, audio et orchestration parallele: non implementes. Pas necessaires pour demontrer le niveau intermediaire avec formulaire + document texte; necessaires pour revendiquer une chaine multimodale avancee.
 - Arbitre limite a l'EvidenceStore, sans lecture des pieces brutes: implemente et teste.
 - Portail de revue et tableau de bord: absents; le prototype est CLI.
-- Latence RAG, p50/p95, cout, extraction champ par champ et evaluation independante: non documentes.
+- Latence observee separement pour quatre executions deterministes et quatre executions RAG; echantillons trop petits pour un p95 fiable et conditions froid/chaud non consignees. Cout materiel/electricite non mesure; aucune metrique d'extraction champ par champ ni evaluation independante.
 - Presentation de 5 a 8 minutes et checklist finale: a terminer. Le rapport PDF est un livrable de l'equipe; il n'est pas present dans le depot inspecte.

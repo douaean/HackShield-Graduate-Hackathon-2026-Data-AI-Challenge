@@ -1,37 +1,78 @@
-# Évaluation de la chaîne synthétique
+# VeriClaim evaluation
 
-Depuis la racine du dépôt, sous PowerShell avec le Python 3.10 de `.venv`.
+## Purpose and evaluation set
+
+This note separates the deterministic decision evaluation from the optional local Ollama RAG runs. The four supplied synthetic claims were used while developing the system, so these results are development-set checks, not independent validation or evidence of performance on real claims.
+
+The deterministic evaluator reads claim IDs from the synthetic dataset, runs the normal claim pipeline, and compares the outputs with `expected-results.json`. It checks the coverage decision, route, required clause citations, evidence-reference existence, technical failures, and a missing-estimate perturbation. Expected eligible amounts are compared only when defined; the four supplied expected-result records currently do not define an expected amount. Qualitative fraud labels are displayed but excluded from pass/fail because the benchmark does not define calibrated score thresholds or real fraud ground truth.
+
+## Reproduce the deterministic checks
+
+From the repository root in PowerShell, using the project virtual environment:
 
 ```powershell
 & .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 & .\.venv\Scripts\python.exe -B -m vericlaim.evaluation --output-dir results/evaluation
+& .\.venv\Scripts\python.exe -B -m vericlaim.scenario_audit --claim-id CLM-SYN-001 --output-dir results/scenario-audit
 ```
 
-Chaque appel crée un répertoire `run-*` distinct. Il contient `summary.json`, `cases.csv`, `report.md`, les sorties individuelles sous `case-*` et la reprise du dossier perturbé sous `perturbation`. Un cas en échec technique a un fichier `error.json` avec `stage`, `code` et `message`. Les autres dossiers continuent à être traités.
+Each evaluation creates a distinct `run-*` folder containing `summary.json`, `cases.csv`, `report.md`, per-case outputs, and a perturbed-case output. The scenario audit writes its own report and artifacts. Use a new output directory for each run.
 
-## Comparaison
+## Recorded deterministic results
 
-L’évaluateur prend les identifiants dans `claims.json` et appelle la même chaîne que la commande de traitement d’un dossier. Il ouvre `expected-results.json` après les quatre appels métier. Les résultats attendus restent dans l’évaluateur.
+The detailed recorded run is `results/evaluation/full-review/run-hcy5o2gs/`. It evaluated four claims and one missing-estimate perturbation.
 
-| Corrigé | Comparaison v1 |
-| --- | --- |
-| `coverage_decision` | Comparé à `decision`. `undetermined` correspond à `human_review`. Les valeurs `covered` et `not_covered` se comparent directement. |
-| `route` | Comparaison directe, avec `human_review` et `fraud_review` comptées comme orientations humaines. |
-| `required_citations` | Toutes les clauses attendues doivent figurer parmi les clauses effectivement citées. On relève `attributes.clause_id` dans les preuves contractuelles référencées par la décision. Les citations supplémentaires sont acceptées. |
-| `eligible_amount_eur` | Comparé uniquement si le champ est défini dans le corrigé. Les quatre entrées officielles actuelles ne définissent aucun montant attendu. |
-| `fraud_risk` | L’étiquette qualitative est affichée à côté du score heuristique avec la mention « non évaluée ». En l’absence de seuils qualitatifs prédéfinis, cette dimension est exclue des critères de réussite. Aucun label de fraude réelle, calcul de précision, rappel ou F1 n’en est déduit. |
+| Check | Recorded result | What it means |
+| --- | ---: | --- |
+| Expected decisions | 4/4 | The four observed coverage/review decisions match the development labels. |
+| Expected routes | 4/4 | The four routes match the development labels. |
+| Decision evidence references that resolve in the EvidenceStore | 50/50 | All emitted reference occurrences in the evaluator's decision output point to existing evidence IDs. |
+| Technical failures | 0/4 | No technical error was recorded in these four attempts. |
+| Missing-estimate perturbation | Passed | A copied claim with its referenced estimate removed went to human review, cited the missing-estimate check, and did not gain a new fraud signal. |
+| Scenario audit | 3/3 | Three recorded input perturbation scenarios passed; see `results/scenario-audit/full-review/run-u0l8px_v/report.md`. |
 
-Les taux de décision, de routage et de revue utilisent tous les dossiers tentés, y compris les échecs techniques. Le taux de références utilise les occurrences émises dans `decision.citations`, `reasons[].evidence_ids` et `errors[].evidence_ids`. Le taux est indéfini si le dénominateur est nul. Il mesure l’existence des preuves dans l’EvidenceStore. La validation structurelle v1 est contrôlée séparément du soutien réel des affirmations, qui ne fait pas l’objet d’une mesure dans cette évaluation.
+The four-case score is a match to this small development benchmark. It is not a statistically reliable estimate of future decision accuracy. The reference-existence check does not establish that every cited fact supports the conclusion; that is a separate check below.
 
-La latence du tableau mesure chaque appel complet côté évaluateur avec une horloge monotone, export compris, et entre dans la moyenne même en cas d’échec. Les fichiers `run-metadata.json` contiennent la durée interne du traitement par l’orchestrateur, mesurée avant publication.
+The evaluator counts decisions, routes, referrals, citations, and failures using the full set of attempted cases. A missing or failed case is not silently removed from the denominator. Additional details about clause comparison and perturbation behavior are in the generated run report.
 
-## Perturbation
+## Citation and RAG review
 
-L’évaluateur sélectionne un dossier effectivement couvert. Il copie les manifestes, le contrat et les pièces existantes de ce dossier dans un répertoire temporaire. Il supprime physiquement la copie du devis tout en conservant sa référence dans le manifeste. La même chaîne traite cette copie. Le test demande une revue humaine avec montant nul au sens JSON (`null`), la citation du contrôle de présence et un score et des signaux de risque inchangés. Le résultat est présenté à part des quatre dossiers de développement.
+The latest saved local RAG run is `results/rag-eval-v4/`. Four calls using `qwen2.5:1.5b` completed; all four outputs have `contract_rag_status: guarded`.
 
-Les quatre dossiers ont déjà servi au développement. Les résultats décrivent le comportement du prototype sur ce jeu connu et ne mesurent pas sa généralisation.
+- Expected contract clauses were retrieved for all four claims.
+- Across the 16 clause assessments, 16/16 attached quotes match the source contract text and 16/16 assessment evidence-ID lists resolve in the EvidenceStore.
+- A manual grounding review covered the six expected clause assessments. It checked whether the cited evidence established the factual premise, whether the clause text matched the source, and whether the explanation stayed within what those facts support. The reviewer marked 6/6 locally supported.
+- This grounding review is qualitative, limited to six expected assessments on development data, and was not performed by an independent reviewer. It is not an automated semantic-support metric.
+- Two of the 16 assessments were retained as direct Qwen interpretations; 14 were Python safeguards or fallback assessments. This is not an accuracy rate. `guarded` indicates safeguards/fallbacks were involved, not necessarily that an output failed.
 
-## Lecture des résultats
+These checks demonstrate retrieval, quote integrity, evidence-ID integrity, and a limited manual support review. They do not establish general semantic accuracy or performance on unseen claims. See `docs/requirements-audit.md` for the per-claim manual review and known data/label limitations.
 
-- `CLM-SYN-003` obtient la revue fraude attendue. C-04 justifie le routage. C-01 explique les conditions de couverture, avec citation de la police et du formulaire pour les vérifications de garantie et de période. La couverture reste en suspens en raison des contradictions matérielles.
-- `CLM-SYN-004` obtient le refus automatique attendu avec C-02. Le corrigé indique un risque qualitatif faible. Le score observé est de 0,8, car ce cas réutilise le devis de carrosserie de 1 850 €, antérieur au sinistre déclaré et différent du montant déclaré de 3 100 €. La réutilisation de la pièce crée une ambiguïté dans les données et l’arbitre conserve les deux signaux même en appliquant l’exclusion. La comparaison ne convertit pas ce score en étiquette qualitative.
+## Observed latency
+
+The figures below come from saved runs, not from a controlled benchmark. Both samples have only four claim executions; p95 is therefore not reported as a stable estimate. The run artifacts do not classify the measurements as cold or warm, and hardware/OS details were not captured with the results.
+
+| Path | Sample | Mean | Median (observed p50) | Observed range | Timing boundary |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Deterministic, no Ollama | 4 claim runs | 15.87 ms | 14.65 ms | 13.13–21.05 ms | Evaluator's monotonic timer around `run_claim`; includes the claim pipeline and its export, excludes starting the Python process. |
+| RAG enabled, local Ollama | 4 claim runs | 11.48 s | 4.43 s | 4.20–32.84 s | `run-metadata.json` timer around the claim pipeline, including the RAG call and staged output serialization; excludes Python process startup and final file publication. |
+
+The RAG sample contains one much slower run than the other three. The run artifacts do not establish why it was slower, so it should not be attributed to cold model loading without a controlled repeat. These values are indicative observations only; they are not service-level guarantees. The single missing-estimate perturbation took 13.81 ms on the deterministic path and is not included in the four-claim latency summary.
+
+To produce a stronger latency result, repeat the same claims multiple times on the same recorded machine, report cold-start and warm runs separately, capture failures/timeouts, and collect enough samples before reporting p95. Keep deterministic and RAG-enabled measurements separate.
+
+## Cost and runtime assumptions
+
+RAG used a model served locally by Ollama. Under the assumption that inference stays local and no hosted API is called, the observed run has no per-request hosted-model API fee. This is **not** a claim that total operating cost is zero: electricity, hardware depreciation, and machine utilization were not measured. The deterministic path uses local code and also has no hosted-model request in the measured configuration; its compute and electricity costs were not measured either.
+
+The saved artifacts do not record CPU/GPU model, RAM, operating-system version, Python patch version, Ollama version, energy use, or billing data. Capture those details and use an explicitly described method before publishing a reproducible hardware or cost estimate. Do not infer a monetary cost from latency alone.
+
+## What this evaluation does not show
+
+- Fraud precision, recall, F1, or a calibrated interpretation of the heuristic fraud score. The score is an explainable signal, not a fraud probability or proof.
+- Independent validation: the four supplied claims were used during development.
+- Generalization to real claims, other policies, other insurers, or unseen document layouts.
+- Field-by-field extraction accuracy, image understanding, PDF/OCR performance, or audio processing.
+- A robust RAG semantic-accuracy rate. Only six expected clause assessments received a manual support review, and most clause assessments used Python fallbacks.
+- A reliable p95 latency, cold/warm comparison, hardware cost, or electricity estimate.
+
+Keep these limits visible in the presentation and final report. Do not claim measures that the saved artifacts do not support.
