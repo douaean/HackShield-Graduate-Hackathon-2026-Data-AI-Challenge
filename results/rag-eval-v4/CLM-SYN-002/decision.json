@@ -1,0 +1,33 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "human_review",
+  "route": "human_review",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident",
+    "ev-contract-policy",
+    "ev-form-estimate-check",
+    "ev-contract-c-03"
+  ],
+  "confidence": 0.5,
+  "needs_human_review": true,
+  "explanation": "Les pièces ou les champs nécessaires au traitement de la collision sont insuffisants.",
+  "reasons": [
+    {
+      "code": "insufficient_evidence",
+      "text": "Les pièces ou les champs nécessaires au traitement de la collision sont insuffisants.",
+      "evidence_ids": [
+        "ev-form-incident",
+        "ev-contract-policy",
+        "ev-form-estimate-check",
+        "ev-contract-c-03"
+      ],
+      "clause_ids": [
+        "C-03"
+      ]
+    }
+  ],
+  "errors": []
+}

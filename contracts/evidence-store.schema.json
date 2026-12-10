@@ -36,6 +36,47 @@
         "status": { "type": "string", "enum": ["consistent", "ambiguous", "inconsistent"] },
         "issues": { "type": "array", "items": { "type": "string" } }
       }
+    },
+    "contract_rag": {
+      "type": "object",
+      "required": ["model", "status", "retrieved_clause_ids", "computed_checks", "assessments", "guardrail_events"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["ok", "guarded", "no_match"] },
+        "retrieved_clause_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^C-[0-9]+$" }
+        },
+        "computed_checks": { "type": "object" },
+        "guardrail_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["clause_id", "code", "message"],
+            "properties": {
+              "clause_id": { "type": "string", "minLength": 1 },
+              "code": { "type": "string", "minLength": 1 },
+              "message": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["clause_id", "assessment", "explanation", "quote", "source_ref", "evidence_ids", "origin"],
+            "properties": {
+              "clause_id": { "type": "string", "pattern": "^C-[0-9]+$" },
+              "assessment": { "type": "string", "enum": ["supports", "does_not_establish", "unclear"] },
+              "explanation": { "type": "string", "minLength": 1 },
+              "quote": { "type": "string", "minLength": 1 },
+              "source_ref": { "type": "string", "minLength": 1 },
+              "evidence_ids": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "origin": { "type": "string", "enum": ["llm", "python_guardrail"] }
+            }
+          }
+        }
+      }
     }
   }
 }

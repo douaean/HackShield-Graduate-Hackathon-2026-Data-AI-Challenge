@@ -1,0 +1,11 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "total_seconds": 0.007864299997891067,
+  "images": [
+    {
+      "source_ref": "data/sample-claim/damage-left-side.svg",
+      "exists": true,
+      "analyzed": false
+    }
+  ]
+}

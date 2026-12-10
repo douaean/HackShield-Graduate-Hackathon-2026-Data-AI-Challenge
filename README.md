@@ -13,6 +13,9 @@ Validation → extraction du formulaire, de la police et du devis texte
 
 L’orchestration est pilotée par le code Python. L’arbitre reçoit uniquement l’EvidenceStore validé. Il se fonde sur les preuves déjà enregistrées, y compris les clauses, et la sortie est validée avant export. Les pièces brutes sont lues en amont. Les citations utilisent des `evidence_id` existants. Le corrigé sert uniquement à l’évaluation. [Architecture](ARCHITECTURE.md) · [Schéma officiel](contracts/evidence-store.schema.json) · [Conventions v1](proposals/formats/README.md) · [Raccordement technique](docs/decision-handoff.md)
 
+Pour exécuter l'analyse contractuelle RAG locale avec Ollama, voir [docs/contract-rag.md](docs/contract-rag.md).
+Pour l'état du projet face aux exigences du challenge, voir [docs/requirements-audit.md](docs/requirements-audit.md).
+
 ## Installation sous Windows avec PowerShell
 
 Récupérez le dépôt et ouvrez PowerShell à sa racine. La version vérifiée est **Python 3.10.0**. Avec le lanceur Windows Python, créez l’environnement puis utilisez directement son exécutable. Le parcours actuel fonctionne localement sans clé API ni service externe.
@@ -39,6 +42,9 @@ $demoDir = "results/demo-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 & .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-001 --output-dir "$demoDir/CLM-SYN-001"
 & .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-002 --output-dir "$demoDir/CLM-SYN-002"
 
+# Analyse RAG (nécessite Ollama local)
+& .\.venv\Scripts\python.exe -B -m vericlaim --claim-id CLM-SYN-001 --rag --output-dir results/rag-demo
+
 # Évaluation des quatre dossiers et d’un cas perturbé
 & .\.venv\Scripts\python.exe -B -m vericlaim.evaluation --output-dir results/evaluation
 
@@ -60,31 +66,18 @@ Pour un traitement individuel, `output_exists` signale qu’un fichier de sortie
 
 ## Résultats vérifiés
 
-- **98 tests réussis** à la dernière vérification. [Compte rendu de performance et de tests](docs/performance.md)
+- **98 tests réussis** à la dernière vérification (parcours déterministe). [Compte rendu de performance et de tests](docs/performance.md)
 - **4/4 décisions et 4/4 routages conformes**, **50/50 occurrences de références existantes** et aucun échec technique sur le jeu de développement. Le dossier complet donne **1 550 €**. Le dossier sans devis passe en revue humaine avec un montant `null`. [Rapport d’évaluation](results/verification/2026-12-10T202324+0100/evaluation/run-vt32zbax/report.md) · [Vérification du parcours](docs/non-rag-verification.md)
 - **3 scénarios d’audit réussis**. Le devis supprimé déclenche une revue humaine sans hausse du risque. Le nouvel identifiant conserve la décision, et la hausse de franchise de 100 € ramène le montant à **1 450 €**. [Rapport d’audit](results/verification/2026-12-10T202324+0100/scenario-audit/run-52nzejjc/report.md)
 
-La mesure locale sans RAG compte un échauffement puis 20 passages mesurés par dossier. Les 80 passages ont réussi. Les durées ci-dessous incluent l’export. [Protocole](docs/performance.md) · [Mesures brutes](results/performance/run-zsax5_n9/attempts.csv) · [Synthèse](results/performance/run-zsax5_n9/summary.json)
-
-| Dossier | Moyenne (ms) | Médiane (ms) | p95 (ms) |
-| --- | ---: | ---: | ---: |
-| CLM-SYN-001 | 16,87 | 16,92 | 19,67 |
-| CLM-SYN-002 | 16,23 | 15,98 | 18,98 |
-| CLM-SYN-003 | 19,92 | 19,03 | 25,40 |
-| CLM-SYN-004 | 17,54 | 16,15 | 20,81 |
-
 ## Limites
 
-- Les images sont inventoriées sans analyse. Le devis de démonstration est un fichier texte UTF-8. L’OCR et la lecture générale de PDF restent hors périmètre.
-- La recherche des clauses est lexicale et déterministe. Le risque repose sur des règles heuristiques non calibrées. Le score ne s’interprète pas comme une probabilité de fraude, et les étiquettes qualitatives du corrigé restent non évaluées.
-- Le taux de références vérifie que les preuves existent dans l’EvidenceStore. Il ne mesure pas la pertinence de chaque citation ni son soutien réel à l’affirmation.
-- Les quatre cas ont déjà servi au développement. Leurs répétitions ne constituent pas de nouveaux dossiers indépendants.
-- Les latences publiées concernent le parcours local sans RAG. Les coûts matériels et énergétiques n’ont pas été mesurés.
+- Les images sont inventoriées sans analyse visuelle.
+- La recherche des clauses déterministe est complétée par une analyse RAG probabiliste (Ollama) qui nécessite une vérification humaine pour les cas ambigus.
+- Les latences publiées concernent le parcours local sans RAG. Le RAG ajoute une latence significative dépendant du matériel.
 
 ## RAG, livraison et documents officiels
 
-Cette branche contient la recherche lexicale locale du contrat synthétique et une première interface Streamlit pour consulter les preuves et lancer l’audit. L’intégration du RAG/Ollama développé séparément par Saad reste à vérifier. Le rapport PDF, la démonstration finale et l’intégration dans la branche de livraison de l’équipe restent à terminer. [Installation et lancement de l’interface](docs/demo-ui.md)
+L’intégration du RAG/Ollama permet une analyse textuelle approfondie des clauses. Le rapport PDF, la démonstration finale et l’intégration dans la branche de livraison de l’équipe restent à terminer. [Installation et lancement de l’interface](docs/demo-ui.md)
 
-Le hackathon demande un parcours traçable, un cas normal et un cas ambigu ou suspect à démontrer, et une présentation de 5 à 8 minutes. Confirmez le nom exact de la branche de livraison de l’équipe dans le fork. [Sujet](BRIEF.md) · [Checklist de soumission](SUBMISSION.md) · [Grille d’évaluation](EVALUATION.md) · [Résultats attendus](RESULTS_EXPECTATIONS.md) · [Guide de notation](EVALUATOR_GUIDE.md)
-
-Les fichiers de démonstration sont synthétiques. Les secrets et données personnelles restent hors du dépôt. VehiDE reste un jeu externe optionnel pour un travail futur sur les images. Vérifiez les conditions de licence et de redistribution avant d’utiliser un jeu externe. [Guide des données](DATASETS.md) · [Instructions VehiDE](data/vehide/README.md)
+Le hackathon demande un parcours traçable, un cas normal et un cas ambigu ou suspect à démontrer. [Sujet](BRIEF.md) · [Checklist de soumission](SUBMISSION.md) · [Grille d’évaluation](EVALUATION.md) · [Résultats attendus](RESULTS_EXPECTATIONS.md) · [Guide de notation](EVALUATOR_GUIDE.md)

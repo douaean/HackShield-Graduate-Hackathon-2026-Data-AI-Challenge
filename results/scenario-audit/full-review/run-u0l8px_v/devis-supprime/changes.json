@@ -1,0 +1,9 @@
+{
+  "scenario": "devis-supprime",
+  "change": {
+    "operation": "delete_file",
+    "path": "sample-claim/repair-estimate.txt",
+    "retained_attachment_reference": "../sample-claim/repair-estimate.txt"
+  },
+  "reason": null
+}

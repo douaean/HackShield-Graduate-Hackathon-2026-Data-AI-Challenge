@@ -1,0 +1,11 @@
+{
+  "claim_id": "CLM-SYN-001-AUDIT",
+  "total_seconds": 0.00720519999958924,
+  "images": [
+    {
+      "source_ref": "data/sample-claim/damage-left-side.svg",
+      "exists": true,
+      "analyzed": false
+    }
+  ]
+}

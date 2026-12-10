@@ -1,0 +1,12 @@
+{
+  "scenario": "franchise-augmentee",
+  "change": {
+    "operation": "replace_field",
+    "path": "synthetic-dataset/policies.json",
+    "pointer": "/0/deductible_eur",
+    "policy_id": "POL-SYN-AUTO-001",
+    "before": 300,
+    "after": 400
+  },
+  "reason": null
+}
