@@ -1,49 +1,55 @@
-# Audit des exigences VeriClaim
+# Audit d'alignement avec le challenge VeriClaim
 
 Date: 2026-12-10
-
-Perimetre: BRIEF.md, RESULTS_EXPECTATIONS.md, SUBMISSION.md, etat local du depot et sorties verifiees. Les resultats synthetiques ont servi au developpement; ils ne constituent pas une validation independante.
+Branche verifiee: `BRANCH_SQUAD_XYZ`, commit `7226418`.
 
 ## Verdict
 
-Le prototype couvre le niveau intermediaire recommande sur le plan fonctionnel: formulaire + devis texte, EvidenceStore, recherche contractuelle avec citations, score heuristique explicable et revue humaine. La qualite semantique du RAG reste insuffisamment demontree: sur les 16 evaluations de clauses de `results/rag-eval-v3`, 2 ont ete conservees comme interpretations du LLM et 14 ont ete produites par les garde-fous Python. Les quatre sorties RAG sont marquees `guarded`.
+Le prototype couvre l'essentiel du niveau intermediaire recommande: validation des dossiers, formulaire + devis texte, EvidenceStore, RAG contractuel avec citations, score heuristique explicable et revue humaine. Le projet n'est pas pret a etre declare entierement termine: la coherence du cas 004 reste a expliquer, les mesures de soutien semantique des citations doivent etre presentees avec leurs limites, et les livrables finaux (presentation, rapport attendu par l'equipe, checklist) restent a terminer.
 
 ## Exigences principales
 
-| Exigence du brief | Etat observe | Preuve / limite |
+| Exigence | Etat | Constat |
 | --- | --- | --- |
-| Valider le dossier entrant | Conforme | Validation des manifestes, references et fichiers dans le pipeline et tests d'extraction. |
-| Analyser deux modalites au niveau intermediaire | Conforme si formulaire + document texte sont comptes comme deux modalites, selon l'exemple du README du depot | Le formulaire structure et le devis texte sont traites. Les images sont inventoriees mais non analysees; PDF/OCR et audio ne sont pas pris en charge. Aucune analyse visuelle de photos n'est livree. |
-| Produire un EvidenceStore structure | Conforme | Schema JSON present et validation utilisee avant/apres traitement. |
-| Rechercher les clauses et citer les preuves | Structure presente, qualite partielle | Recherche lexicale des cinq clauses. Les citations de clauses sont ajoutees depuis la source originale; les references exportees aux preuves existent. Les explications Qwen sont souvent remplacees par `unclear`/garde-fous. Pour CLM-SYN-004, le modele a omis C-02 et cite une clause non retrouvee; le systeme a journalise l'erreur et produit un repli prudent. |
-| Calculer un risque de fraude explicable | Partiellement conforme | Signaux heuristiques explicites et scores calcules. La precision, le rappel et le F1 ne sont pas mesures; le rapport indique que les comparaisons qualitatives de fraude ne sont pas evaluees. |
-| Decider et envoyer les cas ambigus a un humain | Conforme sur les cas fournis | Les quatre decisions/routes attendues sont observees; CLM-SYN-002 et CLM-SYN-003 sont envoyes en revue. Le score ne constitue pas une preuve de fraude. |
-| Lettre de sortie | Non observee | Le brief dit « si possible »; ce point est facultatif. |
+| Valider le dossier entrant | Conforme | Manifestes, references et fichiers sont valides avant extraction. |
+| Analyser deux sources/modalites au niveau intermediaire | Conforme selon l'exemple du README | Le formulaire structure et le devis texte sont analyses. Les images sont inventoriees mais pas analysees; PDF/OCR et audio ne sont pas pris en charge. |
+| EvidenceStore structure | Conforme | Schema JSON et validation du store dans le flux. |
+| Retrouver les clauses et citer les preuves | Implemente, verification sur les quatre dossiers terminee | Recherche lexicale sur le petit contrat; citation originale jointe par le programme. Voir le tableau RAG ci-dessous. |
+| Risque de fraude explicable | Partiellement conforme | Signaux et score heuristiques sont produits. Pas de precision/rappel/F1; le score du cas 004 est en conflit avec son etiquette attendue de risque faible. |
+| Decision et revue humaine | Conforme aux decisions/routes attendues du jeu de developpement | Evaluation deterministe: 4/4 decisions, 4/4 routes, 50/50 references existantes. Le jeu est deja utilise pour le developpement, donc ce n'est pas une validation independante. |
+| Projet de lettre | Facultatif dans le brief | Non observe dans le depot. |
+
+## Audit des sorties RAG v4
+
+Les clauses requises par `expected-results.json` sont retrouvees dans les quatre sorties. Les 16 citations de clauses correspondent exactement au texte source et les identifiants d'evidence des 16 assessments existent dans l'EvidenceStore. Cela valide l'integrite mecanique des citations; le tableau ci-dessous examine aussi si les preuves citees appuient l'explication. La revue manuelle porte sur les six assessments des clauses attendues (C-01/C-05 pour 001, C-03 pour 002, C-01/C-04 pour 003 et C-02 pour 004): 6/6 sont appuyes par les faits cites pour leur interpretation locale. Ce controle est qualitatif, sur le jeu de developpement, et n'est ni une metrique automatisee ni une validation independante.
+
+| Dossier | Clause(s) attendue(s) | Assessment observe et support | Conclusion |
+| --- | --- | --- | --- |
+| CLM-SYN-001 | C-01, C-05 | C-01: dates de formulaire/police confirment la periode et le controle dommages est compatible. C-05: Python verifie 1850 - 300 = 1550 EUR avec police et devis. | Supporte. C-01 vient du LLM; C-05 du garde-fou Python. |
+| CLM-SYN-002 | C-03 | Le formulaire decrit l'incident; le controle de presence montre qu'aucun devis n'est fourni. L'explication ne pretend pas evaluer la raisonnabilite des dommages. | Supporte et correctement marque `unclear`/revue humaine. |
+| CLM-SYN-003 | C-01, C-04 | C-01 reste `unclear`, car les donnees ne suffisent pas a verifier la coherence des dommages. C-04 cite l'estimation anterieure au sinistre et l'ecart montant; l'explication dit que ces signaux demandent une revue mais ne prouvent pas la fraude. | Supporte et prudent. Revue fraude attendue. |
+| CLM-SYN-004 | C-02 | Le formulaire indique une panne moteur sans collision. Qwen explique l'exclusion C-02 et cite le formulaire; la clause originale est jointe. | Supporte pour la decision `not_covered`. Un conflit de routage subsiste avec C-04, detaille ci-dessous. |
+
+Sur 16 assessments, 2 sont d'origine LLM et 14 sont des replis Python. Ce ratio ne constitue pas un taux d'exactitude et le challenge n'exige pas que chaque assessment soit genere par le LLM. Les replis prudents sont acceptables quand ils refletent les faits disponibles; le resultat RAG ne doit pas etre presente comme une validation independante.
+
+## Incoherence du cas CLM-SYN-004 a conserver visible
+
+Le dossier declare une panne mecanique sans collision et un montant de 3100 EUR, mais reference `../sample-claim/repair-estimate.txt`, un devis du 2026-11-18 de 1850 EUR, soit dix jours avant l'incident du 2026-11-28. Le moteur releve donc un devis anterieur et un ecart de montant, et calcule un score de fraude de 0.8. Le corrigé du challenge attend pourtant un risque faible et une route automatique, avec refus de couverture par C-02.
+
+La decision de couverture `not_covered` par C-02 est conforme au resultat attendu. C-04, lui, indique que les contradictions materielles appellent une revue fraude. Ne pas masquer ces signaux et ne pas changer la decision/route de reference sans accord de l'equipe. Dans le rapport et la demonstration, expliquer que les donnees synthetiques et l'etiquette attendue sont incoherentes sur le risque/routage de ce cas. Le score 0.8 ne doit pas etre presente comme un niveau de risque valide ou calibre.
 
 ## Verification executee
 
-- `python -B -m unittest discover -s tests -v`: 101 tests reussis, dont 5 tests RAG hors ligne.
-- Evaluation deterministe sur les quatre dossiers: decisions 4/4, routes 4/4, references existantes 50/50, echecs techniques 0/4. Une perturbation avec devis supprime a reussi.
-- Audit de scenarios: 3/3 reussis; les fichiers sources originaux sont restes inchanges.
-- Fichiers de verification: `results/evaluation/full-review/run-hcy5o2gs/report.md` et `results/scenario-audit/full-review/run-u0l8px_v/report.md`.
-- Evaluation RAG locale avec `qwen2.5:1.5b`: sorties sauvegardees sous `results/rag-eval-v4/`. Sur 16 assessments, 2 sont d'origine LLM (C-01 pour CLM-SYN-001 et C-02 pour CLM-SYN-004) et 14 d'origine `python_guardrail`; les quatre statuts sont `guarded`. C-03 indique correctement l'absence du devis dans CLM-SYN-002. Les references existantes sont validees mecaniquement, mais leur soutien semantique n'est pas mesure.
-- Conflit a resoudre pour CLM-SYN-004: le fallback C-04 affirme que les signaux de date/montant demandent une revue fraude, tandis que la decision automatique `not_covered` suit le resultat attendu du jeu. Le score fraude observe est 0.8 alors que l'etiquette attendue est faible. Le rapport d'evaluation exclut deja cette comparaison qualitative; la demo doit expliquer la precedence ou documenter l'incoherence des donnees.
-- Les quatre dossiers sont des donnees de developpement visibles et deja utilisees pour regler le prototype. Aucun resultat ne prouve la generalisation a des sinistres reels ou a un jeu independant.
+- Suite: 101 tests reussis, dont 5 tests RAG hors ligne.
+- Evaluation deterministe des quatre cas: 4/4 decisions, 4/4 routes, 50/50 references existantes, 0 echec technique; perturbation avec devis supprime reussie.
+- Audit de robustesse: 3/3 scenarios reussis, entrees originales inchangees.
+- RAG v4: quatre executions terminees; 4/4 clauses attendues retrouvees; 16/16 citations de clauses exactes; 16/16 listes d'evidence referencees contiennent des identifiants existants. Le soutien semantique est une revue manuelle sur ces cas de developpement, pas une mesure independante.
+- Le rapport de latence existant concerne le chemin deterministe sans appel Ollama; il ne represente pas la latence RAG.
 
-Une correction de portabilite a ete faite dans l'export: publication sans ecrasement avec creation exclusive de fichiers, sans dependance aux liens durs. Les 101 tests et l'evaluation ont ensuite reussi. Les textes de repli C-03/C-04 utilisent maintenant la disponibilite du devis et les signaux de risque enregistres; les tests RAG hors ligne les couvrent, mais il faut encore regenerer les sorties Ollama.
+## Niveau avance et remise finale
 
-## Niveau avance et livrables finaux
-
-- Analyse des images, audio et orchestration multimodale parallele: non implementees.
-- Arbitre limite a l'EvidenceStore, sans lecture des pieces brutes: implemente et couvert par tests.
-- Portail de revue et tableau de bord d'evaluation: non observes; le projet est CLI.
-- Mesures de cout, p95 de latence, extraction champ par champ et soutien semantique des citations: non fournies. La latence moyenne du rapport deterministe n'inclut pas l'appel Ollama et ne doit pas etre presentee comme latence RAG.
-- Interface utilisateur, presentation de 5 a 8 minutes et rapport PDF final: non presents dans le depot inspecte. `SUBMISSION.md` reste a cocher selon les livrables effectivement termines.
-
-## Prochaines priorites
-
-1. Resoudre/documenter le conflit C-04/C-02 et risque/route du CLM-SYN-004 avant de presenter les explications RAG comme coherentes avec la decision finale.
-2. Etendre les tests RAG hors ligne aux erreurs Ollama, a la validation de toutes les references et a l'orchestration.
-3. Decider et documenter explicitement si formulaire + devis texte suffisent pour le niveau intermediaire; ne pas presenter les images comme analysees.
-4. Mesurer separement la latence RAG et evaluer le soutien semantique des citations sur des exemples non utilises au developpement.
-5. Completer l'interface, le rapport PDF, la presentation et la checklist de soumission dans la repartition hors RAG.
+- Images, audio et orchestration parallele: non implementes. Pas necessaires pour demontrer le niveau intermediaire avec formulaire + document texte; necessaires pour revendiquer une chaine multimodale avancee.
+- Arbitre limite a l'EvidenceStore, sans lecture des pieces brutes: implemente et teste.
+- Portail de revue et tableau de bord: absents; le prototype est CLI.
+- Latence RAG, p50/p95, cout, extraction champ par champ et evaluation independante: non documentes.
+- Presentation de 5 a 8 minutes et checklist finale: a terminer. Le rapport PDF est un livrable de l'equipe; il n'est pas present dans le depot inspecte.

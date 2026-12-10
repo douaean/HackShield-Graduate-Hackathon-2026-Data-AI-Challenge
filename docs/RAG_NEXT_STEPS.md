@@ -1,93 +1,56 @@
-# Contract RAG: teammate handoff and next steps
+# Contract RAG: status and handoff
 
-## Goal
+## Scope
 
-Finish and validate the optional local contract-analysis step for VeriClaim. The LLM may explain retrieved policy clauses using claim evidence; it must never choose the claim decision, payout, fraud score, or review route. The deterministic pipeline remains authoritative.
+This optional local contract-analysis step uses deterministic lexical retrieval over the five clauses in the synthetic policy. It sends retrieved clauses, claim evidence, and Python-computed facts to Ollama. The model may explain clauses, but the existing deterministic pipeline remains authoritative for the final decision, route, fraud score, and eligible amount.
 
-## What is already in the project
+## Implemented safeguards
 
-- `vericlaim/contract_retrieval.py` loads the five synthetic contract clauses and retrieves clauses through deterministic keyword matching. This is lexical retrieval, not vector search.
-- `vericlaim/contract_rag.py` sends retrieved clause text, claim evidence, and Python-computed checks to Ollama's `/api/chat` endpoint. The default model is `qwen2.5:1.5b`.
 - Python computes policy-period, damage-consistency, estimate-minus-deductible, and history-evidence checks before the model call.
-- The app validates the model's JSON, retrieved clause IDs, and evidence IDs. It attaches the exact source clause and source reference itself; the model does not supply quotations.
-- The RAG result is added to the EvidenceStore behind the `--rag` flag. The normal decision engine still controls the final outcome.
-- Setup and run notes are in `docs/contract-rag.md`.
+- The response is validated for JSON structure, retrieved clause IDs, and EvidenceStore IDs.
+- The application attaches the exact clause text and source reference; it does not trust a model-written quotation.
+- Conflicts with computed facts or unavailable evidence are converted to guarded/unclear assessments.
+- RAG remains optional behind `--rag`; the normal decision path works independently.
 
-## Known status and issues
+## Four-case evaluation: v4
 
-- Llama previously returned a wrong policy-date interpretation. A Python safeguard rejected the conflict.
-- Qwen previously paraphrased a requested quote. The implementation was changed so Python attaches the original clause text instead.
-- A later RAG run returned `ollama_unavailable`, even though a Python GET to `http://127.0.0.1:11434/api/tags` returned HTTP 200 and listed Qwen. This confirms that the local Ollama tags endpoint was reachable at that time, but does not prove that the `/api/chat` request succeeded. The latest error handling includes underlying connection details; inspect the next full error before changing host settings.
-- `tests/test_contract_rag.py` now has five offline tests for computed policy facts, missing-versus-present estimate wording, known C-04 risk signals, and handling omitted/unretrieved clauses. Ollama transport errors, full schema/validation branches, and RAG-enabled orchestration still need dedicated coverage.
-- The latest four-case RAG run is saved under `results/rag-eval-v4/`; all four CLI runs completed with `guarded` status. Across 16 clause assessments, 2 were retained as LLM interpretations (C-01 on CLM-SYN-001 and C-02 on CLM-SYN-004); 14 came from Python safeguards. These are development cases, not independent validation.
-- C-02 is now present in the CLM-SYN-004 RAG output and the model explains the mechanical-failure exclusion. C-03 correctly says the estimate is missing for CLM-SYN-002.
-- CLM-SYN-004 has an unresolved rule/data conflict: C-04's recorded-risk fallback says the discrepancies require fraud review, while the deterministic decision and challenge label say automatic `not_covered`. Resolve or explicitly document the precedence before presenting this case.
+Saved runs are under `results/rag-eval-v4/`. All four CLI runs completed with Qwen 2.5 1.5B and reported `contract_rag_status: guarded`.
 
-## Work to finish
+| Claim | Required clause(s) retrieved | Grounding review |
+| --- | --- | --- |
+| CLM-SYN-001 | C-01, C-05 | C-01's period/damage interpretation matches the form and policy facts. C-05's amount is computed by Python: EUR 1,850 minus EUR 300 = EUR 1,550. |
+| CLM-SYN-002 | C-03 | The form describes the incident and the presence check shows that the estimate is missing; the result remains unclear and goes to human review. |
+| CLM-SYN-003 | C-01, C-04 | C-01 remains unclear where damage consistency cannot be established. C-04 points to the estimate-date and amount discrepancies as reasons for review, not as proof of fraud. |
+| CLM-SYN-004 | C-02 | The form reports mechanical failure without collision. Qwen explains C-02's mechanical-failure exclusion; the exact clause text is attached from the source. |
 
-### 1. Confirm Ollama request behavior
+Across the 16 clause assessments, the 16 clause quotes match the source text and all referenced EvidenceStore IDs exist. A manual review found the six required clause assessments locally supported by their cited facts (6/6). This is a qualitative review on development cases, not an automated metric, independent validation, or evidence of generalization. Two of the 16 assessments were retained as Qwen interpretations; 14 were generated by Python safeguards/fallbacks. The fallback ratio is not an accuracy score. `guarded` means safeguards or fallbacks were involved, not that every explanation is incorrect.
 
-1. Start Ollama and confirm `ollama list` shows `qwen2.5:1.5b`.
-2. From the repository's `.venv`, confirm `/api/tags` and then make a small `/api/chat` request to the same `127.0.0.1:11434` host.
-3. Run the project command below into a **new** output directory. Save the complete stdout and stderr if it fails, including the more detailed error reason.
-4. Distinguish a tags/connectivity failure, HTTP error, timeout, invalid response, and model-generated output rejected by validation. Fix only the layer that failed.
+## Known inconsistency: CLM-SYN-004
 
-```powershell
-& .\.venv\Scripts\python.exe -B -m vericlaim `
-  --claim-id CLM-SYN-001 `
-  --output-dir results/rag-CLM-SYN-001-final `
-  --rag --model qwen2.5:1.5b
-```
+The claim reports EUR 3,100 for an incident on 2026-11-28 but reuses an estimate dated 2026-11-18 for EUR 1,850. The risk engine consequently records an estimate-before-incident signal, a material amount mismatch, and a fraud score of 0.8. The expected-results file labels the case low risk and expects automatic routing, while C-04 says these discrepancies call for fraud review. C-02 independently supports the expected `not_covered` coverage decision.
 
-### 2. Add offline RAG tests
+Keep the benchmark's `not_covered` decision and `automatic` route unchanged unless the team explicitly revises the supplied benchmark. In the report/demo, disclose that the low-risk label and automatic route conflict with the claim data and C-04. Do not describe this case as clean or low-risk, and do not present 0.8 as a calibrated fraud probability.
 
-Create `tests/test_contract_rag.py`. Use the existing injectable `completion` callback in `analyze_contract` so tests do not need Ollama. Cover at least:
+## Remaining RAG limitations
 
-- correct Python checks for the supplied claim: incident date inside the policy period, €1,850 estimate less €300 deductible equals €1,550, compatible damage at the supported level, and no history evidence;
-- valid output, exact source clause attachment, and correct source reference;
-- invalid JSON/schema, empty assessments, unknown or duplicate clause IDs, and unknown/missing evidence IDs;
-- C-01 date/damage conflicts; C-04 conclusions when history evidence is absent; and C-05 missing policy/estimate citations or unavailable amount inputs;
-- Ollama unavailable, HTTP error, timeout, and empty/invalid response handling;
-- RAG disabled path and RAG-enabled orchestration, verifying the final decision is still produced by the existing decision engine.
+- Retrieval is lexical over one small synthetic contract, not vector retrieval or a production-scale knowledge base.
+- Most v4 assessments use Python fallbacks; the local Qwen interpretation quality is therefore only partly demonstrated.
+- The four supplied cases were used during development. They do not establish independent semantic accuracy, fraud precision/recall/F1, or performance on real claims.
+- RAG latency and hardware/electricity cost have not been measured separately from the deterministic pipeline.
+- Ollama runs were performed on the user's local machine; this environment cannot independently reproduce the local Ollama service.
 
-### 3. Tighten factual validation
+## Rerun commands
 
-Review `_validate_assessments` in `vericlaim/contract_rag.py` against the actual contract wording and required evidence for each clause. In particular:
-
-- Decide whether numeric amounts should be prohibited in LLM explanations or extracted and checked against the Python-computed value. The current prompt asks for the computed amount to be respected, but the validator does not verify numbers written in free text.
-- Confirm which evidence IDs each clause genuinely requires, including estimate-availability evidence for missing-estimate cases.
-- Make sure `unclear` remains available whenever required facts are absent, and that missing data is not converted into a negative finding.
-- Keep model explanation separate from decision, fraud score, eligible amount, and route.
-
-Prefer narrow deterministic checks and clear `unclear` results over adding more prompt text alone.
-
-### 4. Verify schema, errors, and exports
-
-- Confirm the EvidenceStore schema accepts the RAG output and rejects malformed output.
-- Confirm a failed RAG call exits clearly and does not write a misleading successful RAG result.
-- Confirm running without `--rag` still works and produces the same decision as before.
-- Use a fresh output directory for each run, or explicitly use the project's documented overwrite option.
-
-### 5. Run and document validation
-
-After implementation, run the test suite in the project's supported Python environment:
+Start Ollama and ensure `qwen2.5:1.5b` is installed. From the repository root, use a fresh output directory for each claim:
 
 ```powershell
-& .\.venv\Scripts\python.exe -B -m unittest discover -s tests
+$claims = @("CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004")
+foreach ($claimId in $claims) {
+    & .\.venv\Scripts\python.exe -B -m vericlaim `
+        --claim-id $claimId `
+        --output-dir "results/rag-eval-new/$claimId" `
+        --rag --model qwen2.5:1.5b
+}
 ```
 
-Then execute the RAG command for the normal claim and at least one degraded case (for example, a missing estimate or insufficient evidence). Record the model name, command, pass/fail result, decision and route, retrieved clauses, validation outcome, and runtime. Keep generated outputs in new `results/` run folders.
-
-## Completion checklist
-
-- [ ] Qwen `/api/chat` behavior is confirmed from the project virtual environment, or the exact blocker is documented.
-- [ ] Dedicated offline tests cover computed facts, validation safeguards, Ollama failures, and orchestration.
-- [ ] Numeric and evidence requirements are checked deterministically or constrained out of model free text.
-- [ ] Existing tests pass in the supported environment.
-- [ ] Normal and degraded RAG runs are saved and reviewed against the source contract.
-- [ ] Documentation clearly says retrieval is lexical and model explanations are not guaranteed correct just because format/citation checks pass.
-- [ ] Teammate records the final changes and known limitations in the project handoff.
-
-## Important boundary
-
-This implementation is a small prototype over one synthetic policy. A successful structured response or valid clause citation only shows that the output passed mechanical checks; it does not prove the LLM interpreted the policy correctly. Human review remains necessary for ambiguous or unsupported conclusions.
+Detailed setup is in [`contract-rag.md`](contract-rag.md); the full project/challenge comparison is in [`requirements-audit.md`](requirements-audit.md).
