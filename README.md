@@ -102,4 +102,4 @@ Les fichiers de démonstration sont synthétiques. Ne commitez aucune donnée pe
 
 ## Rapport de soumission
 
-Le rapport public de SQUAD_XYZ présente la méthode, les résultats et les limites. [Rapport de soumission](docs/report-draft.md)
+Le rapport public de SQUAD_XYZ présente la méthode, les résultats et les limites. [Rapport Markdown](docs/report-draft.md) · [Rapport PDF public](docs/VeriClaim_Report.pdf)
